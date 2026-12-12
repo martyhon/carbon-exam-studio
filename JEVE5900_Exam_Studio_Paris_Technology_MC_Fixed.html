@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEVE5900 Exam Studio — Paris Technology · Balanced MC</title>
+<script>
+(function () {
+  var theme = "night";
+  try {
+    var saved = localStorage.getItem("jeve5900-theme");
+    if (saved === "day" || saved === "night") theme = saved;
+    else if (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) theme = "day";
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", theme);
+})();
+</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #10140f;
+    --bg2: #171d16;
+    --card: #1c241b;
+    --card2: #232c21;
+    --line: #334033;
+    --ink: #e7f0e4;
+    --muted: #a3b5a0;
+    --amber: #e2b15a;
+    --amber-dim: rgba(226, 177, 90, 0.14);
+    --amber-btn: #e2b15a;
+    --leaf: #8fce73;
+    --leaf-btn: #8fce73;
+    --leaf-dim: rgba(143, 206, 115, 0.12);
+    --coral: #e07a62;
+    --coral-btn: #e07a62;
+    --coral-dim: rgba(224, 122, 98, 0.14);
+    --blue: #8eb8d4;
+    --blue-dim: rgba(142, 184, 212, 0.12);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    --header: rgba(16, 20, 15, 0.92);
+    --field: #10150f;
+    --face-back: #243024;
+    --nav-on: #6d5830;
+  }
+  html[data-theme="day"] {
+    color-scheme: light;
+    --bg: #f3efe4;
+    --bg2: #e7e1d2;
+    --card: #fffdf8;
+    --card2: #f6f1e6;
+    --line: #d5ccbb;
+    --ink: #1c2418;
+    --muted: #5d6a58;
+    --amber: #8a5810;
+    --amber-dim: rgba(138, 88, 16, 0.12);
+    --amber-btn: #e2b15a;
+    --leaf: #1f7a34;
+    --leaf-btn: #8fce73;
+    --leaf-dim: rgba(31, 122, 52, 0.12);
+    --coral: #b42318;
+    --coral-btn: #e07a62;
+    --coral-dim: rgba(180, 35, 24, 0.1);
+    --blue: #1d5f86;
+    --blue-dim: rgba(29, 95, 134, 0.1);
+    --shadow: 0 10px 28px rgba(70, 54, 24, 0.08);
+    --header: rgba(243, 239, 228, 0.94);
+    --field: #fffdf8;
+    --face-back: #e7f2df;
+    --nav-on: #c4a15a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--header);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 12px 20px 8px;
+  }
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+  .brand b { letter-spacing: 0.14em; font-size: 12px; color: var(--amber); font-weight: 700; }
+  .brand span { font-family: Georgia, "Iowan Old Style", serif; font-size: 18px; }
+  .oil { color: var(--leaf); font-weight: 700; letter-spacing: 0.04em; }
+  nav {
+    display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 10px;
+  }
+  nav button {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 7px 12px; white-space: nowrap;
+  }
+  nav button.on { background: var(--amber-dim); color: var(--amber); border-color: var(--nav-on); }
+  main { width: min(1080px, calc(100% - 28px)); margin: 18px auto 64px; }
+  h1, h2, h3 { font-family: Georgia, "Iowan Old Style", serif; font-weight: 600; margin: 0 0 8px; }
+  h1 { font-size: 34px; line-height: 1.15; }
+  h2 { font-size: 26px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; gap: 12px; }
+  .g2 { grid-template-columns: 1.4fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .stat b { display: block; font-size: 26px; font-family: Georgia, serif; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid #6d5830; background: var(--amber-btn); color: #1b1406;
+    border-radius: 999px; padding: 9px 14px; font-weight: 700;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 600; }
+  .btn.good { background: var(--leaf-btn); border-color: #3e6b32; color: #10210c; }
+  .btn.bad { background: var(--coral-btn); border-color: #8a4638; color: #2a0d08; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .call {
+    border-left: 3px solid var(--amber); background: var(--amber-dim);
+    padding: 10px 12px; border-radius: 0 12px 12px 0; margin: 8px 0;
+  }
+  .call.bad { border-color: var(--coral); background: var(--coral-dim); }
+  .call.good { border-color: var(--leaf); background: var(--leaf-dim); }
+  .call.blue { border-color: var(--blue); background: var(--blue-dim); }
+  ol.plan { margin: 8px 0 0; padding-left: 18px; }
+  ol.plan li { margin: 6px 0; }
+  .q { font-size: 20px; font-family: Georgia, serif; margin-bottom: 12px; }
+  .choices { display: grid; gap: 8px; }
+  .choices button, .cats button {
+    text-align: left; background: var(--card2); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .choices button:hover, .cats button:hover { border-color: var(--amber); }
+  .choices button.right, .cats button.right { border-color: var(--leaf); background: var(--leaf-dim); }
+  .choices button.wrong, .cats button.wrong { border-color: var(--coral); background: var(--coral-dim); }
+  .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  label.field { display: block; margin: 8px 0; }
+  label.field span { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+  input[type="text"] {
+    width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .flip { perspective: 900px; min-height: 280px; }
+  .flip-inner { position: relative; min-height: 280px; transform-style: preserve-3d; transition: transform .4s; }
+  .flip.is-flip .flip-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .face.back { transform: rotateY(180deg); background: var(--face-back); }
+  .kicker { color: var(--amber); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  .note h3 { margin-top: 16px; }
+  .note ul { margin: 6px 0 10px; padding-left: 18px; }
+  .note li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 6px; vertical-align: top; }
+  th { color: var(--amber); font-weight: 650; }
+  .formula {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 13.5px;
+    background: var(--field); border-radius: 10px; padding: 8px 10px; margin: 6px 0; border: 1px solid var(--line);
+  }
+  .pill { border-radius: 999px; padding: 4px 8px; background: var(--bg); color: var(--muted); font-size: 12px; }
+  .tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .search input { width: 180px; background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; }
+  #theme { padding: 7px 12px; }
+
+  .hintlist { display: grid; gap: 0; }
+  a { color: var(--blue); }
+  .hintrow { display: flex; gap: 13px; padding: 15px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+  .hintrow:last-child { border-bottom: 0; }
+  .hintrow h3 { font: 650 18px/1.3 "Avenir Next", "Segoe UI", sans-serif; margin: 0 0 6px; }
+  .hintrow p { font-size: 14px; line-height: 1.5; }
+  .hintdone { opacity: .68; }
+  .hintdone h3 { text-decoration: line-through; }
+  .hintcheck { display: block; padding: 4px; cursor: pointer; flex: 0 0 25px; }
+  .hintcheck input { width: 21px; height: 21px; accent-color: var(--leaf-btn); cursor: pointer; }
+  .hintcontent { min-width: 0; }
+  .hintmeta { font-size: 12px; letter-spacing: .015em; color: var(--amber); margin-bottom: 5px; }
+  @page { size: A4; margin: 12mm; }
+
+  .hide { display: none; }
+  @media (max-width: 800px) {
+    .g2, .g3, .g4, .cats { grid-template-columns: 1fr; }
+    h1 { font-size: 28px; }
+    .tools { margin-left: 0; }
+    .search input { width: 140px; }
+  }
+  @media print {
+    header, .noprint { display: none !important; }
+    body, .card, .face { background: white; color: black; box-shadow: none; }
+    .call { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <b>JEVE 5900 · CARBON MANAGEMENT</b>
+      <span>Final exam studio <span class="oil">加油</span></span>
+    </div>
+    <div class="tools noprint">
+      <button id="theme" class="btn ghost" type="button" data-act="theme">Day</button>
+      <div class="search"><input id="find" type="search" placeholder="Search notes and cards" aria-label="Search"></div>
+    </div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<script>
+const CATS = [
+  [1, "Purchased goods and services", "Upstream"],
+  [2, "Capital goods", "Upstream"],
+  [3, "Fuel- and energy-related activities", "Upstream"],
+  [4, "Upstream transportation and distribution", "Upstream"],
+  [5, "Waste generated in operations", "Upstream"],
+  [6, "Business travel", "Upstream"],
+  [7, "Employee commuting", "Upstream"],
+  [8, "Upstream leased assets", "Upstream"],
+  [9, "Downstream transportation and distribution", "Downstream"],
+  [10, "Processing of sold products", "Downstream"],
+  [11, "Use of sold products", "Downstream"],
+  [12, "End-of-life treatment of sold products", "Downstream"],
+  [13, "Downstream leased assets", "Downstream"],
+  [14, "Franchises", "Downstream"],
+  [15, "Investments", "Downstream"]
+];
+
+const TRAPS = [
+  { id: "t1", topic: "Climate", q: "On the lecture slide, the five Paris goals are temperature, mitigation, adaptation, climate finance, and ____.", choices: ["Technology (Art. 10): also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries", "Transparency framework (Article 13)", "Loss and Damage as the fifth goal", "Carbon-neutrality of every city by 2020"], a: 0, why: "Lecture wording. 1 Temperature: well below 2°C, with an ambition of 1.5°C above pre-industrial levels. 2 Mitigation: global GHG emissions must peak as soon as possible and reach net zero in the second half of the century. 3 Adaptation: pursue efforts globally to enhance adaptive capacity, strengthen resilience and reduce vulnerability. 4 Climate finance: developed countries support developing countries’ implementation; other countries are encouraged to contribute. 5 Technology (Art. 10): also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries. COP21, December 2015, 195 countries. Some slides describe 2020 as the anticipated start of implementation. Historically, the Paris Agreement entered into force on 4 November 2016. It is a bridge from today’s policies to climate-neutrality before the end of the century. Important: the slide has a separate diagram heading named Transparency Framework (Art. 13); it is NOT the fifth item in the numbered 5 Global Goals list." },
+  { id: "t2", topic: "SBTi", q: "Which set belongs to the older SBTi lecture table (about slide 31), not Version 2.0?", choices: ["Near-term Scope 1+2 at least 95%; Scope 3 at least 67% if Scope 3 is at least 40% of total; long-term Scope 3 about 90% or more", "Scope 1 and 2 at 100% coverage on five-year cycles, with Scope 3 focused on significant categories", "A single rule that Scope 1 must be cut 67% in five years", "Offsets may replace the Scope 1 target"], a: 0, why: "Do not mix the tables. Slide 31 is the older framework. V2.0 (slide 32) separates the scopes, uses five-year cycles, and sets 100% Scope 1 and 2 coverage. Slide 33 can disagree with slide 31; for the old comparison, use slide 31." },
+  { id: "t3", topic: "SBTi", q: "A Version 2.0 Category A company has Scope 3 category shares of 60%, 20%, 8%, 5%, 4% and 3%. Which meet the lecture’s significance rule?", choices: ["60, 20, 8 and 5. Exactly 5% is included. The 4% and 3% remain in the inventory.", "Only shares strictly above 5%, so drop the 5% category", "All six must be in the near-term target", "Only categories above 40%"], a: 0, why: "The lecture’s V2.0 test is at least 5%, and it is inclusive. Falling below 5% does not delete a category from the inventory. The 5% test discussed here is for categories 1–14. Investments have separate financial-sector rules. This 5% is not the base-year recalculation threshold." },
+  { id: "t4", topic: "SBTi", q: "A Category B company chooses an overarching V2.0 net-zero target. Can it omit Scope 3 targets?", choices: ["No. An overarching net-zero target needs near-term and long-term targets for all scopes.", "Yes. Category B never sets a Scope 3 target.", "Yes, unless Scope 3 is under 40%.", "Only Scope 2 is required."], a: 0, why: "On the general near-term route, Scope 3 is mandatory for Category A and optional for Category B. Choosing an overarching net-zero target removes that exemption: all three scopes need near-term and long-term targets, and long-term coverage is 100%." },
+  { id: "t5", topic: "SBTi", q: "The company emits 1,000 t and buys 1,000 credits. What is true for science-based net zero?", choices: ["Gross inventory stays 1,000 t. Credits do not replace deep cuts. Residuals need removal-based neutralisation.", "Gross emissions become zero, so the company is net zero.", "Scope 1 is now zero.", "Validation is automatic because credits match emissions."], a: 0, why: "Gross emissions are the inventory before external credits. Science-based net zero requires deep value-chain reductions first. Only residual emissions are neutralised with removals. Beyond-value-chain contributions do not replace that sequence. SBTi validation checks the target design; it does not prove net zero has been achieved." },
+  { id: "t6", topic: "SBTi", q: "What does “100% coverage” mean in the V2.0 lecture table?", choices: ["All relevant emissions sit inside the target boundary. It does not mean a 100% cut today.", "The company must reach zero this year.", "Only 100% of Scope 3 Category 15.", "Offsets must equal 100% of gross emissions."], a: 0, why: "Coverage is a boundary statement. Ambition is a separate statement about how fast emissions fall. Category A is broadly large companies globally and medium companies in high-income economies. Category B is the remaining smaller companies." },
+  { id: "t7", topic: "Scope 3", q: "The company pays a third-party carrier to deliver sold goods to customers. Classify it.", choices: ["Scope 3 Category 4, because the company buys the freight even though it is outbound", "Scope 3 Category 9, because the goods are outbound", "Scope 1, because the goods belong to the company", "Scope 3 Category 11"], a: 0, why: "Category 4 versus 9 is about who buys the transport. Company-purchased freight is Category 4, including outbound delivery and transport between company sites. Category 9 is downstream transport the company does not buy." },
+  { id: "t8", topic: "Scope 3", q: "Customers throw away packaging sold with the product. The company’s own factory scrap is treated by a contractor. Which pairing is right?", choices: ["Customer packaging is Category 12. Factory scrap is Category 5.", "Both are Category 5.", "Both are Scope 1.", "Customer packaging is Category 10."], a: 0, why: "Whose waste? Operations waste is Category 5. End-of-life of sold products and their packaging is Category 12." },
+  { id: "t9", topic: "Scope 3", q: "An employee drives a personal car from home to work. The same person later flies to a client. A company van burns diesel on a delivery. Classify the three.", choices: ["Commute Category 7; client trip Category 6; van fuel Scope 1", "All three are Category 6", "All three are Scope 1", "The flight is Category 4 and the van is Category 9"], a: 0, why: "Business travel is Category 6. A hotel on that trip may be included. Home-to-work travel is Category 7. Fuel in a company-controlled vehicle is Scope 1." },
+  { id: "t10", topic: "Scope 3", q: "Why develop a Scope 3 inventory? The lecture’s business-goal list is:", choices: ["Risks and opportunities; find GHG hotspots; engage value-chain partners; reporting such as TCFD, CDP, SBTi and net zero", "Because Category 3 electricity maths is required", "To move emissions out of Scope 1", "Only to copy the China ETS"], a: 0, why: "L5 agenda page on business goals, then the examples slide: risks and opportunities, hotspots, supplier and customer engagement, and reporting. Upstream includes supply-side and company-purchased activities; downstream includes sold-product and customer-side activities. The prof said Category 3 and electricity do not need study. Still be able to name Category 3 if asked for all 15." },
+  { id: "t11", topic: "Scope 3", q: "Which lease statement matches the lecture?", choices: ["Lease in, outside Scope 1/2: Category 8. Lease out, outside Scope 1/2: Category 13.", "Every lease is Category 8.", "A landlord always reports the tenant’s whole floor as Scope 1.", "Leased assets are Category 15."], a: 0, why: "Check control first. If the emissions are already in your Scope 1 or 2, do not put them in Category 8 or 13. In the Hysan/KPMG example, the tenant reports operations it controls and the landlord reports common systems it controls. Zero under operational control does not mean the source is irrelevant: it may still be Scope 3." },
+  { id: "t12", topic: "Scope 3", q: "lululemon: distinguish the disclosed target boundary from inventory emissions.", choices: ["Principal disclosed target categories are 1 (excluding non-product spend) and 4. Washing can be a large Category 11 inventory item without being the same thing as the target boundary.", "The 2030 target is only Category 11.", "Finished shirts create Category 10.", "Category 15 is the hotspot because it is a bank."], a: 0, why: "Category 1 includes materials and supplier manufacturing (the company target excludes non-product spend). Category 4 is logistics the company buys. Category 11 is customer washing and drying if that use phase is included. Category 10 is further processing of an intermediate product, so it is not the right label for finished shirts. One study sheet quotes a 60% intensity cut per million dollars of gross profit by 2030 from 2018. Use that figure only if the question asks for the target metric. The disclosed 2030 Scope 3 target uses Category 1 (product-related purchased goods, excluding non-product spend) and Category 4. This is corroborated by lululemon’s public impact reporting; the uploaded L5 lecture provides category definitions, not the company data." },
+  { id: "t13", topic: "Boundaries", q: "You own 40% of an operation that emits 1,000 t, and you have operational control. What do you consolidate?", choices: ["Equity share 400 t. Operational control 1,000 t.", "400 t under both methods", "1,000 t under equity share and 400 t under operational control", "0 t, because the share is below 50%"], a: 0, why: "Equity share follows economic interest. Operational control takes 100% where you can introduce and implement operating policies, and 0% where you cannot. Financial control is a third method: generally 100% where you have financial control, with the joint-control treatment the standard requires. State the method. Organisational boundary and Scope 1/2/3 are separate decisions." },
+  { id: "t14", topic: "Boundaries", q: "A boiler retrofit cuts fuel use. Recalculate the base year only because of that saving?", choices: ["No. Keep the benchmark so the real reduction stays visible.", "Yes, whenever fuel use changes.", "Yes, because every 5% change forces a new base year under the GHG Protocol.", "Replace the base year with the current year."], a: 0, why: "Recalculate for a significant acquisition or divestment that existed in the base year, a material method or factor change, a discovered error, or outsourcing that changes the reported boundary. Do not recalculate for organic growth, weather, product mix, or an efficiency project. A 5% test is the policy in the question, not a universal GHG Protocol law." },
+  { id: "t15", topic: "Boundaries", q: "Base-year inventory is 100 t. An acquired operation emitted 8 t in that same base year. The stated threshold is 5%. What is the revised baseline?", choices: ["108 t, using the acquired operation’s base-year emissions", "100 t, because growth is organic", "108 t, but use the acquired site’s emissions from this year", "92 t"], a: 0, why: "8/100 = 8%, which clears a 5% policy. Add the historical base-year tonnes, not today’s tonnes. If the acquired activity did not exist in the base year, do not invent emissions for it. A divestment of 6 t would move 100 to 94 if the policy calls the change significant." },
+  { id: "t16", topic: "Calc", q: "500 litres of diesel. The factor is 2.68 kg CO2e per litre. What do you report?", choices: ["1.34 tCO2e. Do not apply GWP again.", "1,340 tCO2e", "500 × 2.68 × 28 t", "1.34 kg CO2e"], a: 0, why: "Lecture identity: activity × emission factor. A kg CO2e factor becomes tonnes after ÷ 1,000. 500 × 2.68 / 1,000 = 1.34. GWP is already inside a CO2e factor. For a single gas, use mass × GWP." },
+  { id: "t17", topic: "Calc", q: "A refrigerant line shows 753 kg leaked and a blank GWP, and the spreadsheet prints 0 t. What is the right treatment?", choices: ["Do not treat a missing factor as zero. State that tCO2e is not quantifiable until a valid GWP is supplied.", "Report 0 t because an empty cell is zero.", "Use GWP = 1 for every refrigerant.", "Multiply 753 by 23,500."], a: 0, why: "Leakage kg = opening + additions − closing − recovered. tCO2e = leaked kg × GWP / 1,000. Your homework’s R-502 line is the warning case: mass can be known while CO2e is not. N2O is nitrous oxide. It is not NO2." },
+  { id: "t18", topic: "Calc", q: "Emissions per item fall from 10 kg to 8 kg. Sales double from 100 to 200 items. What happens?", choices: ["Intensity improves 20%. Total emissions rise from 1,000 kg to 1,600 kg.", "Total emissions fall 20%.", "This is an absolute 20% reduction.", "The base year must be recalculated."], a: 0, why: "An intensity target can be met while absolute emissions rise. Say which metric the question uses. Comparable reduction % = (base − current) / base × 100." },
+  { id: "t19", topic: "Trading", q: "The three benefits printed on the trading slide are:", choices: ["Effectiveness, efficiency, and integration", "Additionality, permanence, and leakage", "Scope 1, Scope 2, and Scope 3", "Tax, subsidy, and ban"], a: 0, why: "Effectiveness: past SO2 and NOx trading cut emissions even where regulation was thin. Efficiency: trading can lower the cost of the reduction. Integration: finance and technology flow into emerging markets. The professor specifically deprioritised China CCEI, not the three general trading benefits." },
+  { id: "t20", topic: "Trading", q: "Firms A and B each emit 100 t and hold 90 allowances. A abates at $10/t and B at $40/t. What is the real cost saving if A abates the extra 10 t and sells them to B?", choices: ["$300. The allowance payment is a transfer. Combined emissions stay on the cap.", "$500, because both firms still cut 10 t", "$250, which is the allowance price times 10", "Zero, because trading does not change costs"], a: 0, why: "No trade: 10×10 + 10×40 = $500. With trade, A cuts 20 t at $10 = $200. Saving = $300. At a $25 price both firms can gain, but the payment itself is not the resource saving." },
+  { id: "t21", topic: "Trading", q: "Which pairing is right?", choices: ["An allowance is a unit under a cap. An offset credit is a reduction or removal measured against a project baseline.", "Allowances and offset credits are the same instrument.", "A credit automatically tightens the cap.", "Holding a credit is the same thing as retiring it for a claim."], a: 0, why: "A scheme may accept some credits, but only under its own rules. A credible credit is additional, conservatively quantified, durable, independently verified, uniquely serialised, and retired for the claim. No double counting." },
+  { id: "t22", topic: "Trading", q: "Place the four projects: avoided deforestation, reforestation, methane capture, DACCS.", choices: ["Nature/avoidance; nature/removal; technology/reduction; technology/removal", "All four are removals", "DACCS is nature-based avoidance", "Methane capture is a removal because burning creates CO2"], a: 0, why: "Avoided deforestation protects a stock; it is not automatic removal. Growing trees remove CO2 over time, and a seedling is not an instant tonne. Fossil CCS is generally a reduction, not DACCS. Methane capture avoids a release; if the gas is burned, the resulting CO2 still counts. BECCS is not automatically net-negative after land and supply-chain effects. Nature-based does not mean permanent." },
+  { id: "t23", topic: "Climate", q: "Which list is the right three evidences, and what is IPCC?", choices: ["Temperature rise, sea-level rise, ice-cover reduction. IPCC is the Intergovernmental Panel on Climate Change. It is not itself an evidence.", "IPCC, Kyoto, and Paris are the three physical evidences.", "Only global temperature. Sea level is an adaptation measure.", "IPCC runs every country’s weather stations."], a: 0, why: "Full name: Intergovernmental Panel on Climate Change. UNFCCC is the United Nations Framework Convention on Climate Change. Lecture figure: human-caused warming from 1850–1900 to 2010–2019 has a best estimate of 1.07°C (likely range 0.8°C to 1.3°C). One slide also gives global mean sea level up 0.20 m from 1901 to 2018. Projections and impacts on the slides: further warming, faster sea-level rise, extreme weather, heavier rain and drought, biodiversity loss, food security, and health." },
+  { id: "t24", topic: "Climate", q: "Water vapour, aerosols, and the six original Kyoto gases. Which statement is safe?", choices: ["Water vapour is a major GHG and feedback, not one of the original six. Aerosols are particles. The six are CO2, CH4, N2O, HFCs, PFCs and SF6.", "Replace SF6 with water vapour.", "NF3 was one of the original six and N2O was added later.", "NO2 is the Kyoto gas from fertilisers."], a: 0, why: "NF3 was added later. Do not swap it in for one of the six. Anthropogenic describes the cause, not a different kind of molecule. CO2, CH4 and N2O have natural and human sources. The F-gases are overwhelmingly human-made." },
+  { id: "t25", topic: "Climate", q: "Mitigation, adaptation, and vulnerability, using the lecture definitions.", choices: ["Mitigation reduces GHG sources or enhances sinks. Adaptation adjusts to actual or expected climate and its effects. Vulnerability is the propensity to be adversely affected, including sensitivity and lack of capacity to cope and adapt.", "Adaptation means installing renewable energy.", "Vulnerability is the same word as exposure.", "Mitigation means building a sea wall."], a: 0, why: "Those three are the IPCC 2014 definitions on the terminology slide. Resilience sits in the same family: the capacity to cope, keep essential function, and recover. Paris goal 3 is written as adaptive capacity, resilience, and lower vulnerability. A Dutch flood-defence shift, from higher dams toward living with water, is the lecture’s adaptation example. Happy Valley’s underground stormwater tank is the Hong Kong example." },
+  { id: "t26", topic: "Trading", q: "Which pair matches the lecture’s own offset controversies?", choices: ["Tree planting: forward selling, non-permanent storage, and invasive species. Industrial-gas projects: cheap credits, weak co-benefits, and a perverse incentive to create the gas.", "The only problem is the price of EU allowances.", "Permanence means the project would have happened anyway. Additionality means the forest might burn.", "China CCER design is the required controversy."], a: 0, why: "Tree-planting slide: timing and forward selling; carbon in trees is temporary because of fire, disease, climate, decay and harvest; fast-growing invasive species can damage native forest. Industrial-gas slide: cheapest credits, little contribution to a low-carbon path, few extra environmental or social benefits, and a reason to build plants that produce the credited by-product. Cap-and-trade video themes to be ready for: a loose cap, free permits, offsets as a loophole, and local pollution that a CO2 trade does not clean. The professor specifically said China CCEI details are unnecessary." },
+  { id: "t27", topic: "Neutral", q: "The prof marked the neutrality steps as uncertain. If a question still asks, what is the L7 sequence?", choices: ["Determine the subject; quantify; write the carbon-footprint management plan; reduce; re-quantify; offset; declare", "Measure, set objectives, avoid, reduce, switch, assess, offset, sequester", "Commit, develop, submit, communicate, disclose", "Cap, allocate, trade, surrender, report"], a: 0, why: "This is the seven-step slide. Treat it as lower confidence than SBTi, Scope 3, and trading. Residual footprint after the re-quantification is what gets offset. Outsourcing is not counted as a reduction on that lecture. SBTi’s own process is a different list: select a base year, calculate emissions, set boundaries, choose a target year, calculate the target." },
+  { id: "t28", topic: "Neutral", q: "On the L7 comparison slide, what is true of ISO 14068-1 and not of PAS 2060?", choices: ["Scope 3 is mandatory, removal is required before offsetting, it aligns with SBTi, and the first-year claim cannot be pure offsetting.", "They are the same standard.", "ISO 14068 allows a first-year claim made only of offsets, and Scope 3 is optional.", "ISO 14068 is a Hong Kong building label."], a: 0, why: "Slide columns: PAS 2060 is UK-based, allows GHG Protocol inventory, Scope 3 optional, removal before offsetting optional, no SBTi alignment, first-year claim can be entirely offsets. ISO 14068-1 is the international standard, reports to an ISO standard, Scope 3 mandatory, removal required before offsetting, aligned with SBTi, first-year pure offsetting not allowed." },
+  { id: "t33", topic: "SBTi", q: "Absolute target versus the V2.0 memory line. Which sentence is exam-ready?", choices: ["Separate scopes. Five-year cycles. 100% for Scope 1 and 2. Significant Scope 3 categories. Reductions before residual neutralisation.", "One company-wide offset equals a science-based target.", "Intensity cuts always reduce absolute emissions.", "V2.0 validation opened on the June 2026 publication date."], a: 0, why: "V2.0 was published in June 2026. Your notes say validation opens in Q1 2027, while V1.3.1 remains available until 31 January 2028. Publication and validation are different dates. An initial cycle can be shorter than five years; later cycles are five years." },
+  { id: "t34", topic: "Scope 3", q: "Why measure Scope 3? Pick the four-part lecture answer.", choices: ["See risks and opportunities, find hotspots, engage suppliers and customers, and make disclosure credible.", "Only because Category 3 maths is always the largest line", "To move Scope 1 into Scope 3 and lower the footprint", "Because spend share equals emission share"], a: 0, why: "Screen by size, influence, risk and stakeholder concern, and outsourcing. Spend is a useful first screen and a poor final measure. Primary data beats industry averages for hotspots. Do not count one activity twice." },
+  { id: "t35", topic: "Trading", q: "You hold 100 eligible allowances and verified emissions are 112 t. What is the position?", choices: ["Shortfall of 12 allowances", "Surplus of 12", "Surplus of 112", "The cap has been missed by 100 t, so the inventory is zero"], a: 0, why: "Surplus or shortfall = allowances held − verified emissions. 100 − 112 = −12, a shortfall of 12. If emissions were 85 t, the surplus would be 15, subject to banking rules." },
+  { id: "t37", topic: "SBTi", q: "What does SBTi stand for?", choices: ["Science Based Targets initiative", "Size Based Targets initiative", "Scope Based Trading initiative", "Standard Baseline for Carbon Tax"], a: 0, why: "Science, not size. A science-based target says how much and how fast a company should cut emissions so the path matches climate science. Validation checks the target design. It does not mean the company is already at net zero." }
+];
+
+const CLASSIFY = [
+  { id: "s1", q: "An apparel retailer buys finished garments from independent manufacturers.", scope: "3", cat: 1, why: "Supplier production of purchased goods is Category 1." },
+  { id: "s2", q: "A manufacturer buys a new machine, treated as a capital asset. Classify the machine’s production emissions.", scope: "3", cat: 2, why: "Capital-asset production is Category 2, counted in the year of acquisition. Do not depreciate the emissions. Later fuel in that machine, if you control it, is Scope 1." },
+  { id: "s3", q: "A retailer hires and pays a carrier to deliver sold goods to customers.", scope: "3", cat: 4, why: "The company buys the freight, so it is Category 4 even though the trip is outbound." },
+  { id: "s4", q: "A customer independently hires a carrier to collect products from the company.", scope: "3", cat: 9, why: "Downstream freight purchased by the customer is Category 9." },
+  { id: "s5", q: "A third party treats scrap from the company’s factory.", scope: "3", cat: 5, why: "Waste from your operations, treated by someone else, is Category 5." },
+  { id: "s6", q: "Customers dispose of packaging that was sold with the product.", scope: "3", cat: 12, why: "End-of-life of sold products and packaging is Category 12." },
+  { id: "s7", q: "An employee flies to a client meeting.", scope: "3", cat: 6, why: "Business travel in third-party transport is Category 6. A hotel stay on that trip may be included here." },
+  { id: "s8", q: "An employee drives a personal car from home to work.", scope: "3", cat: 7, why: "Commuting is Category 7. A trip to a client is Category 6." },
+  { id: "s9", q: "Diesel is burned in a company-controlled delivery truck.", scope: "1", cat: null, why: "Direct combustion in a controlled source is Scope 1." },
+  { id: "s11", q: "A leased-in warehouse has operational emissions that the question places outside the company’s Scope 1 and 2.", scope: "3", cat: 8, why: "Leased in, and outside Scope 1/2, is Category 8. Check control before using Category 8." },
+  { id: "s12", q: "A landlord leases a building out. The question says the building’s operational emissions are outside the landlord’s Scope 1 and 2.", scope: "3", cat: 13, why: "Leased out, and outside Scope 1/2, is Category 13." },
+  { id: "s13", q: "A textile producer sells fabric. The customer cuts and sews it into clothing.", scope: "3", cat: 10, why: "Further processing of a sold intermediate product is Category 10. Selling a finished shirt does not itself create Category 10." },
+  { id: "s14", q: "An appliance maker sells refrigerators. Households use electricity to run them.", scope: "3", cat: 11, why: "Energy used while customers operate sold products is Category 11." },
+  { id: "s15", q: "A franchisor reports an independent franchise whose operations are outside the franchisor’s Scope 1 and 2.", scope: "3", cat: 14, why: "Franchise operations outside Scope 1/2 are Category 14. A store you control directly is generally Scope 1 and 2." },
+  { id: "s16", q: "A bank finances a project outside the bank’s own Scope 1 and 2.", scope: "3", cat: 15, why: "Financed emissions from equity, debt or project finance are Category 15." },
+  { id: "s17", q: "A retailer buys external cloud-computing services.", scope: "3", cat: 1, why: "A purchased service is Category 1. The supplier’s data centre is not your controlled operation." },
+  { id: "s18", q: "Refrigerant leaks from cooling equipment in a company-controlled store.", scope: "1", cat: null, why: "Fugitive emissions from controlled equipment are Scope 1. Convert kg × GWP / 1,000." },
+  { id: "s19", q: "Customers wash and dry clothes sold by the reporting apparel company. The question says to include those emissions.", scope: "3", cat: 11, why: "Indirect use of sold products is Category 11. That can matter in the inventory even when lululemon’s target categories are 1 and 4." },
+  { id: "s21", q: "You buy a box of office paper from a stationer.", scope: "3", cat: 1, why: "An operating purchase of goods is Category 1, unless it is a capital asset or another named category." },
+  { id: "s22", q: "You buy a new factory building and the question asks for the construction emissions of that asset.", scope: "3", cat: 2, why: "Production of a capital asset is Category 2 in the acquisition year." },
+  { id: "s23", q: "A contractor treats wastewater from your own plant.", scope: "3", cat: 5, why: "Operational waste leaving your boundary for third-party treatment is Category 5." },
+  { id: "s24", q: "An employee takes a taxi to the airport for a flight to a client.", scope: "3", cat: 6, why: "The trip is business travel, not commuting and not upstream freight." },
+  { id: "s25", q: "Company-controlled vans burn LPG. Classify that fuel combustion.", scope: "1", cat: null, why: "Combustion in a vehicle the company controls is Scope 1." },
+  { id: "s26", q: "You outsource the staff shuttle. The contractor now runs the buses, and those emissions are still in your Scope 3 inventory. Where do they sit if they are employee home-to-work travel?", scope: "3", cat: 7, why: "Commuting in vehicles you do not control is Category 7. If the question instead keeps a company-driven shuttle, the fuel can be Scope 1. Outsourcing may require a base-year discussion only when the reported boundary changes." }
+];
+
+const CALCS = [
+  { id: "c2", topic: "Units", title: "Refrigerant with a supplied GWP", prompt: "Leaked refrigerant = 4 kg. The question gives GWP = 1,200. Report tonnes.", fields: [{ key: "t", label: "tCO2e", answer: 4.8 }], steps: ["tCO2e = kg × GWP / 1,000", "4 × 1,200 / 1,000 = 4.8", "Do not memorise 1,200 as every refrigerant."] },
+  { id: "c3", topic: "Units", title: "Gram factor for one gas", prompt: "Petrol = 2,000 L. CH4 factor = 0.2 g/L. GWP = 30. Report only the CH4-related tonnes.", fields: [{ key: "t", label: "tCO2e from CH4", answer: 0.012 }], steps: ["Gram factor: activity × g/unit × GWP / 1,000,000", "2,000 × 0.2 × 30 / 1,000,000 = 0.012", "This is not the whole petrol footprint. CO2 would be a separate line."] },
+  { id: "c4", topic: "Boundary", title: "Equity share and operational control", prompt: "A factory emits 200 t. You own 35% and you have operational control.", fields: [{ key: "eq", label: "Equity share (t)", answer: 70 }, { key: "op", label: "Operational control (t)", answer: 200 }], steps: ["Equity = 200 × 0.35 = 70 t", "Operational control = 100% = 200 t", "Do not use 35% for the control test."] },
+  { id: "c5", topic: "Boundary", title: "Base-year acquisition", prompt: "Base year = 500 t. A material acquired operation emitted 40 t in that same base year. The question’s threshold is 5%.", fields: [{ key: "pct", label: "Change as a percent of the old baseline", answer: 8 }, { key: "base", label: "Revised baseline (t)", answer: 540 }], steps: ["40 / 500 × 100 = 8%, which is over 5%", "Revised baseline = 500 + 40 = 540 t", "Use base-year tonnes of the acquired operation, and only if it existed then."] },
+  { id: "c7", topic: "Trading", title: "Allowance shortfall", prompt: "The company holds 100 allowances and verified emissions are 112 t.", fields: [{ key: "n", label: "Shortfall in allowances (enter a positive number)", answer: 12 }], steps: ["100 − 112 = −12", "Shortfall = 12 allowances", "If emissions were 85 t, the surplus would be 15."] },
+  { id: "c8", topic: "SBTi", title: "Scope 3 significance", prompt: "Scope 3 total = 5,000 t. Category 4 = 260 t. Use the lecture’s at-least-5% test.", fields: [{ key: "pct", label: "Category share (%)", answer: 5.2 }, { key: "yn", label: "Meets the test? type yes or no", answer: "yes" }], steps: ["260 / 5,000 × 100 = 5.2%", "5.2% ≥ 5%, so yes", "This 5% test is not the base-year policy threshold."] },
+  { id: "c9", topic: "Units", title: "Refrigerant mass balance", prompt: "HFC-134a: opening 2,555 kg, added 300 kg, closing 2,365 kg, recovered 0 kg. Supplied GWP = 1,300.", fields: [{ key: "kg", label: "Leakage (kg)", answer: 490 }, { key: "t", label: "tCO2e", answer: 637 }], steps: ["Leakage = 2,555 + 300 − 2,365 − 0 = 490 kg", "490 × 1,300 / 1,000 = 637 tCO2e", "If GWP were missing, stop at the kilograms."] },
+  { id: "c11", topic: "Units", title: "Three gases, then add", prompt: "1,000 L of petrol. CO2 = 2.384 kg/L. CH4 = 0.203 g/L with GWP 29.8. N2O = 1.105 g/L with GWP 273. Report the total.", fields: [{ key: "t", label: "Total tCO2e", answer: 2.6917, tol: 0.01 }], steps: ["CO2 = 1,000 × 2.384 / 1,000 = 2.384 t", "CH4 = 1,000 × 0.203 × 29.8 / 1,000,000 = 0.006049 t", "N2O = 1,000 × 1.105 × 273 / 1,000,000 = 0.301665 t", "Total = 2.6917 t", "The combustion gas is N2O, not NO2."] },
+  { id: "c12", topic: "Boundary", title: "What enters the consolidation", prompt: "Use operational control. The company burns 20,000 L of diesel in vehicles it controls. EF = 2.7 kg CO2e/L. A joint venture emits the rest of the story: 40% owned, no operational control. Leave the joint venture out.", fields: [{ key: "s1", label: "Scope 1 diesel (tCO2e)", answer: 54 }], steps: ["20,000 × 2.7 / 1,000 = 54 tCO2e, Scope 1.", "No operational control means 0% of the joint venture in this consolidation.", "Equity share of that same joint venture would have used 40%. That is a different approach."] },
+  { id: "c13", topic: "Boundary", title: "Percent reduction", prompt: "Comparable baseline = 108 t. Current emissions = 90 t.", fields: [{ key: "pct", label: "Reduction (%)", answer: 16.67, tol: 0.2 }], steps: ["(108 − 90) / 108 × 100 = 16.67%", "Divide by the baseline, not by the current year."] },
+  { id: "c14", topic: "Trading", title: "Abatement-cost saving", prompt: "A and B each emit 100 t and each hold 90 allowances. A abates at $10/t. B abates at $40/t. With trade, A cuts 20 t and B cuts none of the required reduction. What is the real abatement-cost saving versus no trade?", fields: [{ key: "usd", label: "Saving ($)", answer: 300 }], steps: ["No trade = 10×10 + 10×40 = $500", "With trade = 20×10 = $200", "Saving = $300", "This is the efficiency benefit: the same cap, a lower total cost. The allowance payment is a transfer."] },
+  { id: "c17", topic: "SBTi", title: "Intensity can hide growth", prompt: "Last year: 100 items × 10 kg CO2e. This year: 200 items × 8 kg CO2e. Report this year’s total kilograms.", fields: [{ key: "kg", label: "This year’s total kg CO2e", answer: 1600 }], steps: ["100 × 10 = 1,000 kg last year", "200 × 8 = 1,600 kg this year", "Intensity is 20% better and the absolute total is 60% worse."] },
+  { id: "c18", topic: "Trading", title: "Allowance surplus", prompt: "100 allowances are held. Verified emissions are 85 t.", fields: [{ key: "n", label: "Surplus allowances", answer: 15 }], steps: ["100 − 85 = 15", "Banking or sale still depends on the scheme rules."] }
+];
+
+const SHORTS = [
+  { id: "q1", points: 2, q: "Expand SBTi and explain what makes an emissions target science-based.", a: ["Science Based Targets initiative. Not “size-based targets”.", "The target specifies how much and how fast emissions should fall so that the pathway matches climate science.", "A credible target states base year, target year, scopes, coverage, metric and pathway. Validation is not proof that net zero is already achieved."] },
+  { id: "q2", points: 4, q: "State four features of the V2.0 lecture table.", a: ["Targets are separated by scope.", "Near-term cycles are five years, with a possible shorter first cycle.", "Scope 1 and Scope 2: mandatory, 100% coverage, for all companies.", "Scope 3: mandatory for Category A on the general route, optional for Category B; focus on significant categories.", "Reductions come before residual neutralisation. External contributions do not replace cuts.", "Overarching net zero pulls all scopes back in, including for Category B."] },
+  { id: "q3", points: 2, q: "Category A Scope 3 shares: 60%, 20%, 8%, 5%, 4%, 3%. Which meet the lecture’s significance rule?", a: ["60, 20, 8 and the category at exactly 5%.", "The threshold is inclusive.", "The 4% and 3% categories stay in the inventory even if they are outside the target."] },
+  { id: "q4", points: 3, q: "Why does buying credits equal to annual emissions fail, by itself, as science-based net zero?", a: ["Gross emissions are unchanged.", "The pathway requires deep value-chain reductions first.", "Residuals are then neutralised with removals.", "A credit purchase can be a beyond-value-chain contribution. It is not a substitute."] },
+  { id: "q5", points: 2, q: "A Category B company sets an overarching V2.0 net-zero target. Can it omit Scope 3?", a: ["No.", "The general Category B option applies to the ordinary near-term route.", "An overarching net-zero target requires near-term and long-term targets across Scopes 1, 2 and 3."] },
+  { id: "q6", points: 3, q: "Distinguish effectiveness, efficiency and integration as benefits of emissions trading.", a: ["Effectiveness: past SO2 and NOx trading cut emissions even where direct regulation was weak.", "Efficiency: trading can lower the cost of making the reduction.", "Integration: finance and technology flow into emerging markets.", "Do not substitute detailed China-market mechanisms for the three named trading benefits; only CCEI is specifically marked as not needed in these hints."] },
+  { id: "q7", points: 4, q: "Give two cap-and-trade controversies and two offset controversies, each with a short mechanism.", a: ["Cap-and-trade, including the assigned video: a loose or over-allocated cap, free permits and windfall gains, offsets used as a loophole, and local pollution that a CO2 trade does not clean.", "Tree-planting offsets: credits can be forward-sold before the carbon is stored; storage is temporary because of fire, disease, climate, decay and harvest; invasive fast-growing species can harm native forest.", "Industrial-gas offsets: they are cheap, do little for a low-carbon pathway, bring few co-benefits, and can pay people to create the gas being credited.", "Keep additionality (would it have happened anyway) separate from permanence (can the carbon come back)."] },
+  { id: "q8", points: 4, q: "Classify avoided deforestation, reforestation, methane capture and DACCS on the 2×2 matrix.", a: ["Avoided deforestation: nature-based avoidance.", "Reforestation: nature-based removal, as the trees grow.", "Methane capture: technology-based reduction. Account for CO2 if the methane is burned.", "DACCS: technology-based removal, subject to energy use and storage."] },
+  { id: "q9", points: 4, q: "Give four business reasons to measure Scope 3.", a: ["Risks and opportunities along the value chain.", "Find GHG hotspots.", "Engage suppliers and customers.", "Reporting, including TCFD, CDP, science-based targets and net zero.", "Upstream covers purchased goods and supplier-side activities as well as waste, travel and commuting; downstream covers sold products, customer-side transport and other downstream activities."] },
+  { id: "q10", points: 4, q: "Name lululemon’s two principal disclosed Scope 3 target categories and the activities.", a: ["Category 1, purchased goods and services: materials, fibres and supplier manufacturing; lululemon excludes non-product spending from this target.", "Category 4, upstream transport: freight the company buys. Mode shift and less air freight are the levers.", "Category 11, washing and drying, can be large in the life cycle. Do not confuse inventory importance with target coverage.", "Category 10 is the wrong label for finished garments."] },
+  { id: "q11", points: 6, q: "List the six original Kyoto gases or groups and one human source each.", a: ["CO2: fossil combustion, forest clearing, cement.", "CH4: landfills, natural gas and oil, livestock digestion, rice.", "N2O: fertiliser, manure, nylon, fossil combustion. Not NO2.", "HFCs: refrigeration gases; industrial alternatives vary by sector; PFCs are commonly associated with aluminium and semiconductors.", "PFCs: aluminium and semiconductors.", "SF6: electrical transmission, circuit breakers, magnesium.", "NF3 was added later for semiconductors and LCD panels. Water vapour is the largest natural greenhouse gas and is not one of the six."] },
+  { id: "q12", points: 4, q: "Give three major observations of climate change and explain positive radiative forcing.", a: ["Temperature rise, sea-level rise, ice-cover reduction.", "Lecture number: best estimate 1.07°C of human-caused warming from 1850–1900 to 2010–2019, likely range 0.8°C to 1.3°C. One slide also states about 0.20 m of sea-level rise from 1901 to 2018.", "GWP compares the radiative forcing of a greenhouse gas with CO2. Positive forcing adds energy and tends to warm.", "Projections on the slides: more warming, faster sea-level rise, extreme weather, heavier rain and drought, biodiversity loss, food-security and health impacts.", "IPCC assesses the evidence. IPCC is not one of the three evidences."] },
+  { id: "q13", points: 7, q: "Expand IPCC and UNFCCC, and list the five Paris goals in the lecture’s words.", a: ["IPCC: Intergovernmental Panel on Climate Change.", "UNFCCC: United Nations Framework Convention on Climate Change.", "1 Global temperature limit: well below 2°C, with an ambition to limit the increase to 1.5°C above pre-industrial levels.", "2 Mitigation: global GHG emissions must peak as soon as possible and reach net zero in the second half of the century.", "3 Adaptation: pursue efforts globally to enhance adaptive capacity, strengthen resilience and reduce vulnerability to climate change.", "4 Climate finance: developed countries support the implementation efforts of developing countries, and other countries are encouraged to contribute.", "5 Technology (Art. 10): also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries.", "Context from the same lecture: COP21, December 2015, 195 countries, the first universal legally binding global climate deal, entered into force on 4 November 2016 (2020 appears on an older lecture timeline), a bridge to climate-neutrality before the end of the century."] },
+  { id: "q14", points: 4, q: "Distinguish mitigation, adaptation, resilience and vulnerability.", a: ["Mitigation: reduce sources or enhance sinks.", "Adaptation: adjust to actual or expected impacts.", "Resilience: cope, keep essential functions, and recover.", "Vulnerability: susceptibility to harm, including sensitivity and limited adaptive capacity."] },
+  { id: "q15", points: 2, q: "A company owns 40% of an operation emitting 1,000 t and has operational control. Report both approaches.", a: ["Equity share = 0.40 × 1,000 = 400 t.", "Operational control = 1,000 t.", "If it had no operational control, the control consolidation would be 0, and Scope 3 might still apply."] },
+  { id: "q16", points: 2, q: "A company cuts fuel with a more efficient boiler. Should it recalculate the base year only for that change?", a: ["No.", "The cut is a real performance change. Erasing it from the comparison hides the progress.", "Recalculate for a structural change, a method change, or an error, under the stated policy."] },
+  { id: "q17", points: 7, q: "The prof was unsure this would be asked. If it is, list the seven L7 steps for demonstrating carbon neutrality.", a: ["Determine the subject.", "Quantify the carbon footprint.", "Develop the carbon-footprint management plan.", "Reduce the carbon footprint.", "Re-quantify. The remainder is the residual footprint.", "Offset that residual.", "Declaration.", "Lower confidence than SBTi, Scope 3 and trading. Do not swap in a different list."] },
+  { id: "q18", points: 2, q: "500 L diesel × 2.68 kg CO2e/L. Give tonnes, and say whether GWP is applied again.", a: ["500 × 2.68 = 1,340 kg CO2e = 1.34 tCO2e.", "Do not apply GWP again. The factor is already in CO2e.", "For a gas that is not already in CO2e, use mass × GWP."] },
+];
+
+const CARDS = [
+  { id: "k1", pri: 1, topic: "SBTi", front: "The hint can sound like “size-based targets”. What is SBTi?", back: "Science Based Targets initiative. Not size-based. The target sets how much and how fast to cut, on a climate-science pathway. Validation is about the design of the target, not proof that net zero is already done." },
+  { id: "k2", pri: 1, topic: "SBTi", front: "Memory line for V2.0.", back: "Separate scopes. Five-year cycles. 100% coverage for Scope 1 and Scope 2. Significant Scope 3 categories. Deep reductions before residual neutralisation." },
+  { id: "k3", pri: 1, topic: "SBTi", front: "Older slide 31 numbers. Do not call these V2.0.", back: "Near term is 5–10 years. Scope 1+2 at least 95%. If Scope 3 is at least 40% of total, the near-term Scope 3 target covers at least 67%. Long-term Scope 3 coverage is at least 90%, by 2050 or sooner. Slide ambition: Scope 1/2 at 1.5°C, Scope 3 well below 2°C in the near term." },
+  { id: "k4", pri: 1, topic: "SBTi", front: "V2.0: who must set a near-term Scope 3 target on the general route?", back: "Category A: yes. Category B: optional on that general route. Category A is broadly large companies globally and medium companies in high-income economies. If the company chooses overarching net zero, Category B no longer gets to skip Scope 3." },
+  { id: "k5", pri: 1, topic: "SBTi", front: "Does a category at exactly 5% count? Do sub-5% categories leave the inventory?", back: "Yes, exactly 5% counts under the lecture rule. Categories under 5% remain in the inventory. They are not automatically in the target. Categories 1–14 use this test in the notes. Investments are separate." },
+  { id: "k6", pri: 1, topic: "SBTi", front: "Why are offsets alone not science-based net zero?", back: "They do not remove the company’s gross inventory emissions. The pathway is deep value-chain reduction, then neutralisation of residuals with removals. Beyond-value-chain mitigation is additional, not a replacement." },
+  { id: "k7", pri: 1, topic: "SBTi", front: "Absolute cut versus intensity cut. Use the 10 kg to 8 kg example.", back: "1,000 t to 600 t is a 40% absolute cut. 10 kg to 8 kg per item is a 20% intensity cut. If sales double from 100 to 200, total emissions rise from 1,000 kg to 1,600 kg." },
+  { id: "k8", pri: 1, topic: "SBTi", front: "V2.0 dates in your notes, and the five-stage process.", back: "Published June 2026. V1.3.1 submissions remain available through 31 January 2028. Process: Commit → Develop → Submit → Communicate → Disclose." },
+  { id: "k9", pri: 1, topic: "Scope 3", front: "Say the upstream eight in order.", back: "1 purchased goods and services. 2 capital goods. 3 fuel- and energy-related. 4 upstream transport. 5 waste in operations. 6 business travel. 7 commuting. 8 upstream leased assets. Chain: buy goods, buy assets, buy energy, move purchases, discard operational waste, travel for work, commute, lease in." },
+  { id: "k10", pri: 1, topic: "Scope 3", front: "Say the downstream seven in order.", back: "9 downstream transport. 10 processing of sold products. 11 use of sold products. 12 end-of-life. 13 downstream leased assets. 14 franchises. 15 investments." },
+  { id: "k11", pri: 1, topic: "Scope 3", front: "Category 4 versus Category 9.", back: "Who pays? Company-purchased freight is Category 4, even when outbound. Freight the company does not buy, after the sale, is Category 9. “Outbound” alone does not decide it." },
+  { id: "k12", pri: 1, topic: "Scope 3", front: "Category 5 versus 12, 6 versus 7, 8 versus 13, 10 versus 11.", back: "Your waste is 5. Sold-product end-of-life is 12. Business trip is 6. Commute is 7. Lease in is 8. Lease out is 13. Intermediate processing is 10. Customer use is 11. Use 8 and 13 only for emissions outside Scope 1 and 2." },
+  { id: "k13", pri: 1, topic: "Scope 3", front: "lululemon in one exam sentence.", back: "Target categories: 1 purchased goods and 4 purchased logistics. Use-phase washing is Category 11 and is not the same statement as the target boundary. Finished goods are not Category 10." },
+  { id: "k14", pri: 1, topic: "Scope 3", front: "Four reasons to measure Scope 3, and how you screen.", back: "Risks and opportunities. Hotspots and tracking. Partner engagement. Credible reporting. Screen by size, influence, risk and stakeholders, and outsourcing. Spend is a rough first cut." },
+  { id: "k15", pri: 1, topic: "Trading", front: "Cap-and-trade in five beats.", back: "Regulator sets a cap. Allowances are issued or auctioned, typically one per tonne. Firms measure, report and get verified. They surrender units and may trade the surplus. A declining cap tightens the total. Abatement can happen wherever it is cheaper." },
+  { id: "k16", pri: 1, topic: "Trading", front: "Effectiveness, efficiency, integration. Use the slide’s wording.", back: "Effectiveness: SO2 and NOx trading cut emissions even with thin regulation. Efficiency: trading can lower the cost of the reduction. Integration: finance and technology flow into emerging markets." },
+  { id: "k17", pri: 1, topic: "Trading", front: "A at $10/t, B at $40/t, 10 t each with no trade. What changes with trade?", back: "No-trade cost $500. A cuts 20 t for $200 and sells 10 allowances. Real saving $300. The allowance payment is a transfer." },
+  { id: "k18", pri: 1, topic: "Trading", front: "Six offset integrity words.", back: "Additionality. Baseline. Permanence. Leakage. Double counting. Safeguards for people and ecosystems. Also: retire the credit for a claim. Holding it is not using it. Quantification must be conservative and verified." },
+  { id: "k19", pri: 1, topic: "Trading", front: "2×2: nature or technology, by avoidance or removal. Give one example each.", back: "Nature avoidance: REDD+ / avoided deforestation. Nature removal: afforestation, as trees grow. Technology avoidance: renewable displacement, methane capture, fossil CCS. Technology removal: DACCS, and BECCS only after the full life cycle." },
+  { id: "k20", pri: 1, topic: "Climate", front: "Six original Kyoto gases and the traps.", back: "CO2, CH4, N2O, HFCs, PFCs, SF6. NF3 came later. Water vapour is a feedback, not one of the six. Aerosols are particles. N2O is not NO2. CO2 has GWP 1 by definition." },
+  { id: "k21", pri: 1, topic: "Climate", front: "Three evidences, and the two abbreviations.", back: "Temperature rise. Sea-level rise. Ice-cover reduction. IPCC = Intergovernmental Panel on Climate Change. UNFCCC = United Nations Framework Convention on Climate Change. IPCC assesses the evidence. It is not a fourth evidence. Lecture best estimate: 1.07°C from 1850–1900 to 2010–2019." },
+  { id: "k22", pri: 1, topic: "Climate", front: "Five Paris goals, in the lecture’s words.", back: "1 Temperature: well below 2°C, ambition 1.5°C above pre-industrial levels. 2 Mitigation: global GHG emissions peak as soon as possible and reach net zero in the second half of the century. 3 Adaptation: enhance adaptive capacity, strengthen resilience, reduce vulnerability. 4 Climate finance: developed countries support developing countries’ implementation; other countries are encouraged to contribute. 5 Technology (Art. 10): also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries. COP21, December 2015, 195 countries. Entered into force on 4 November 2016 (the lecture timeline marks 2020 as an implementation milestone). A bridge to climate-neutrality before the end of the century." },
+  { id: "k23", pri: 1, topic: "Climate", front: "Mitigation, adaptation, resilience, vulnerability.", back: "Mitigation limits the cause. Adaptation adjusts to impacts. Resilience is the capacity to cope and recover. Vulnerability is susceptibility, shaped by exposure, sensitivity and adaptive capacity." },
+  { id: "k24", pri: 1, topic: "Climate", front: "Radiative forcing.", back: "Change in Earth’s energy balance, W/m². Positive forcing tends to warm. GHGs are positive. Many aerosols cool, and black carbon can warm. Models with human and natural drivers match recent warming. Natural drivers alone do not." },
+  { id: "k25", pri: 2, topic: "Boundaries", front: "Three consolidation approaches. Use a 1,000 t operation and 40% ownership.", back: "Equity share: 400 t. Operational control: 1,000 t if you set operating policy, otherwise 0 in this consolidation. Financial control: generally 100% when you financially control the operation. Joint control follows the standard’s rule, not a casual ownership percentage." },
+  { id: "k26", pri: 2, topic: "Boundaries", front: "When do you recalculate a base year?", back: "Yes for a significant acquisition, divestment, method or factor change, or error, so the comparison stays like-for-like. Outsourcing: recalculate only if the activity leaves the reported boundary. If it stays in Scope 3, reclassify and keep the total. No for a more efficient boiler, organic growth, or weather." },
+  { id: "k27", pri: 2, topic: "Boundaries", front: "Two different 5% tests.", back: "SBTi V2.0 lecture rule: a Scope 3 category at or above 5% is significant. Base-year exercises: 5% is only an assumed company policy, not a universal GHG Protocol law. Do not swap them." },
+  { id: "k28", pri: 2, topic: "Calc", front: "Which formula matches the factor?", back: "kg CO2e per unit: AD × EF / 1,000. kg of one gas: AD × EF × GWP / 1,000. grams of one gas: AD × EF × GWP / 1,000,000. Already in tCO2e: AD × EF. Several gases: convert each, then add. Never apply GWP to a CO2e factor." },
+  { id: "k29", pri: 2, topic: "Calc", front: "Two lecture calculation identities, plus refrigerant leakage.", back: "A greenhouse gas other than CO2: mass emitted × GWP. Fuel or power: activity data × emission factor. Leakage kg = opening + additions − closing − recovered. tCO2e = kg × GWP / 1,000. A missing GWP is not zero. A CO2e factor is not multiplied by GWP again." },
+  { id: "k31", pri: 2, topic: "Neutral", front: "Carbon neutrality versus science-based net zero.", back: "Neutrality balances a defined subject for a defined period and can lean on offsets, depending on the standard. Science-based net zero is deep reduction to a residual level, then removals for that residual. Spend the time on SBTi. The seven neutrality steps are the item the prof doubted." },
+  { id: "k32", pri: 3, topic: "Neutral", front: "Seven neutrality steps, lower confidence.", back: "Determine the subject. Quantify. Carbon-footprint management plan. Reduce. Re-quantify. Offset the residual. Declaration." },
+  { id: "k33", pri: 3, topic: "Neutral", front: "PAS 2060 versus ISO 14068-1, from the L7 slide.", back: "PAS: UK-based, GHG Protocol allowed, Scope 3 optional, removal-before-offset optional, not aligned to SBTi, first year can be pure offsets. ISO 14068-1: international, ISO reporting, Scope 3 mandatory, removal required before offsetting, aligned with SBTi, first year cannot be pure offsets." },
+  { id: "k34", pri: 1, topic: "Scope 3", front: "lululemon’s important Scope 3 categories.", back: "Category 1, purchased goods: materials and supplier manufacturing. Category 4, upstream transport the company buys. Washing can be Category 11 in the inventory without being the target. Finished shirts are not Category 10." },
+  { id: "k40", pri: 2, topic: "Boundaries", front: "Equity share versus operational control.", back: "Equity share uses the ownership fraction. Operational control uses 100% if the company can set operating policy, and 0% if it cannot. A 40% owner with control reports 100%. Financial control is the third approach. Say which one the question asks for." },
+  { id: "k41", pri: 1, topic: "Trading", front: "Offset and cap-and-trade controversies from the lecture and the video.", back: "Trees: forward selling, temporary storage, invasive species. Industrial gases: cheap, weak co-benefits, incentive to create the gas. Cap-and-trade video: loose cap, free permits, offsets as a loophole, pollution that stays local. China CCEI details are not an exam priority in the hint." },
+  { id: "k43", pri: 1, topic: "Scope 3", front: "Four reasons to do Scope 3, and the two directions.", back: "Risks and opportunities. Hotspots. Partner engagement with suppliers and customers. Reporting. Upstream is before you. Downstream is after the sale. Category 3 stays as a name on the list of 15. Do not revise its calculation." }
+];
+
+const NOTES = [
+  {
+    id: "climate", kicker: "L1–2", title: "Climate science and Paris",
+    blocks: [
+      { h: "Greenhouse gas versus anthropogenic", bullets: [
+        "**Greenhouse gas:** a gaseous constituent of the atmosphere, natural or anthropogenic, that absorbs and emits infrared radiation. The lecture’s main list includes water vapour, CO2, ozone, methane, nitrous oxide, halocarbons and other industrial gases. They are under 1% of the atmosphere and still produce the natural greenhouse effect.",
+        "**Water vapour** is the largest contributor to the natural effect. Human activity does not control it directly. Extra vapour is a positive feedback that amplifies warming.",
+        "**Anthropogenic** means human-caused. It describes the source, not a different family of gases. The enhanced effect is the extra warming from human emissions.",
+        "The six Kyoto gases are the regulated basket. They are not the full list of greenhouse gases."
+      ]},
+      { h: "Six original Kyoto gases", bullets: [
+        "**CO2**, GWP 1: fossil combustion, cement calcination, deforestation.",
+        "**CH4**: livestock, rice, landfills, oil and gas leaks, coal mining. Hundred-year GWP is about 28–30. Your assignment uses 29.8 when it supplies that value. Your summary sheet says about 27–30. Use the number in the question.",
+        "**N2O**, not NO2: fertilisers and some industrial processes. Assignment GWP when supplied: 273. The broad AR5 range in the other sheet is about 265–298.",
+        "**HFCs**: refrigerants and foam. **PFCs**: aluminium and electronics. **SF6**: switchgear, GWP on the order of 23,500.",
+        "**NF3** was added later. Do not replace one of the six with it. **Water vapour** is a powerful feedback and is not regulated as a Kyoto gas. **Aerosols** are particles."
+      ]},
+      { h: "Evidence and IPCC", bullets: [
+        "Three observations: **temperature up, sea level up, ice down.**",
+        "IPCC = Intergovernmental Panel on Climate Change, 1988, WMO and UNEP. It assesses literature. It does not run the primary research, and it is not itself an “evidence”.",
+        "Dated AR6 anchors from the course-checked notes: about **1.1°C** for 2011–2020 versus 1850–1900, and about **0.20 m** sea-level rise over 1901–2018. Your shorter summary uses about +1.07°C and 3.3 mm/year. If you quote a figure, quote its period.",
+        "**Radiative forcing** is in W/m². Positive tends to warm. GHGs are positive. Many aerosols cool and have masked some warming. Human-plus-natural simulations match the record. Natural drivers alone do not."
+      ]},
+      { h: "Responses", bullets: [
+        "**Mitigation:** cut sources or enhance sinks.",
+        "**Adaptation:** adjust to impacts.",
+        "**Resilience:** cope, keep essential function, recover.",
+        "**Vulnerability:** susceptibility, including limited capacity to cope. High exposure plus high vulnerability is high risk.",
+        "Impacts to know qualitatively: more heat extremes, heavier rain in many places, more drought in some regions, continued sea-level rise. Do not write that every storm gets worse everywhere."
+      ]},
+      { h: "Paris Agreement, from the lecture slides", callout: "Use this wording. COP21 in December 2015: 195 countries adopted the first universal, legally binding global climate deal. It aims to avoid dangerous climate change by limiting warming to well below 2°C. It entered into force on 4 November 2016; 2020 is a lecture timeline milestone. It is a bridge between today’s policies and climate-neutrality before the end of the century.", bullets: [
+        "**1 Global temperature limit:** well below 2°C, with an ambition to limit the increase to 1.5°C above pre-industrial levels.",
+        "**2 Mitigation:** global GHG emissions must peak as soon as possible and reach net zero in the second half of the century.",
+        "**3 Adaptation:** pursue efforts globally to enhance adaptive capacity, strengthen resilience and reduce vulnerability to climate change.",
+        "**4 Climate finance:** developed countries support the implementation efforts of developing countries, and contributions from other countries are encouraged.",
+        "**5 Technology (Art. 10):** also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries.",
+        "**Do not confuse the two parts of L8 p. 4:** the figure has a separate heading **Transparency Framework (Art. 13)**, but the numbered **5 Global Goals** list identifies **Technology (Art. 10)** as goal 5.",
+        "The same five goals are repeated on the net-zero lecture slide. The slide labels 2020 as Paris entry into force, but this is historically inaccurate: it entered into force on 4 November 2016."
+      ]}
+    ]
+  },
+  {
+    id: "bounds", kicker: "L3–4", title: "Boundaries, scopes, base year, units",
+    blocks: [
+      { h: "Two decisions", bullets: [
+        "**Organisational boundary:** which operations, and what share.",
+        "**Operational boundary:** Scope 1, 2 or 3.",
+        "Pick one consolidation approach and keep it."
+      ]},
+      { h: "Consolidation", bullets: [
+        "**Equity share:** your economic interest. 40% of a 1,000 t operation is 400 t.",
+        "**Operational control:** 100% if you can introduce and implement operating policies, otherwise 0% at this step. The same 40% owner with control reports 1,000 t.",
+        "**Financial control:** generally 100% of operations you financially control. Joint control uses the standard’s treatment, not a homemade percentage.",
+        "Landlord and tenant: report the part you control. Common systems can stay with the landlord. A leased-out floor outside your Scope 1/2 can still be Scope 3 Category 13."
+      ]},
+      { h: "Scopes", bullets: [
+        "**Scope 1:** boilers, controlled vehicles, process gas, refrigerant leaks.",
+        "**Scope 2:** purchased energy the company consumes. The prof said not to revise electricity, so stop at the definition.",
+        "**Scope 3:** the other value-chain emissions. Upstream covers supply-side and purchased activities; downstream covers sold-product and customer-side activities."
+      ]},
+      { h: "Base year", bullets: [
+        "A base year is the benchmark, with a disclosed boundary and recalculation policy.",
+        "**Recalculate** the historical year for a significant acquisition or divestment that existed then, a method or factor change, or an error.",
+        "**Do not recalculate** only because of organic growth, weather, LEDs, solar, or fuel switching.",
+        "Outsourcing: if the tonnes leave the stated inventory, the baseline can fall. If they remain in Scope 3, the total can stay and the scope label changes.",
+        "Lecture maths often assume a **5% policy**. That is not a universal GHG Protocol threshold. 8 t on a 100 t baseline is 8%, revised baseline 108 t, using the acquired operation’s base-year tonnes.",
+        "Reduction % = (comparable baseline − current) / comparable baseline × 100. From 108 t to 90 t is 16.7%."
+      ]},
+      { h: "Units", callout: "Write formula, substitution, unit. A right number with the wrong scale still loses the mark.", bullets: [
+        "kg CO2e factor: AD × EF / 1,000.",
+        "kg of one gas: AD × EF × GWP / 1,000.",
+        "g of one gas: AD × EF × GWP / 1,000,000.",
+        "Already tCO2e: multiply only.",
+        "1 tonne = 1,000 kg = 1,000,000 g. 1 MWh = 1,000 kWh. GWP is dimensionless.",
+        "Add gases only after each line is in tCO2e."
+      ]}
+    ]
+  },
+  {
+    id: "scope3", kicker: "L5", title: "Scope 3",
+    blocks: [
+      { h: "How to classify", bullets: [
+        "Whose inventory is this?",
+        "Is the source already Scope 1 or Scope 2 under the control approach?",
+        "Is the activity a purchase, a capital asset, energy upstream, transport, travel, waste, processing, use, disposal, a lease, a franchise, or an investment?",
+        "For transport and leases, read who pays and which direction the asset moves.",
+        "Answer format: **Scope 3, Category 12 — End-of-life treatment of sold products — because customers dispose of the sold packaging.**"
+      ]},
+      { h: "Upstream 1–8", bullets: [
+        "1 Purchased goods and services: cradle-to-gate, except what belongs in 2–8. Fabric, outsourced sewing, stationery, cloud, consultancy.",
+        "2 Capital goods: production of assets bought this year. Do not spread the emissions over the asset’s life.",
+        "3 Fuel- and energy-related activities. Know the name only if you are listing all 15. The prof said Category 3 and electricity do not need study.",
+        "4 Upstream transport: freight you buy, including outbound delivery you pay for.",
+        "5 Waste from your operations, treated by others.",
+        "6 Business travel, including a client flight. Hotel stays may be included.",
+        "7 Commuting between home and work.",
+        "8 Assets you lease in, if those operations are outside your Scope 1/2."
+      ]},
+      { h: "Downstream 9–15", bullets: [
+        "9 Transport of sold goods that you do not pay for.",
+        "10 A customer’s further processing of your intermediate product.",
+        "11 Use of products you sold this year: fuel in sold cars, electricity in sold appliances, washing of sold clothes.",
+        "12 End-of-life of sold products and packaging.",
+        "13 Assets you own and lease out, outside your Scope 1/2.",
+        "14 Franchises outside your Scope 1/2. A store you operate yourself is not a franchise emission.",
+        "15 Investments: equity, debt and project finance. A bank’s financed emissions sit here.",
+      ]},
+      { h: "Why bother", bullets: [
+        "Hotspots, risk, and the place where most tonnes usually sit.",
+        "Physical risk: a flood at a key supplier. Transition risk: carbon cost in a material. Reputational risk: a neutral claim you cannot support.",
+        "Opportunities: supplier efficiency, product design, access to customers and finance.",
+        "Primary data for hotspots. Secondary data to screen. Document exclusions. Do not double count inside one inventory.",
+        "The same physical tonne can be your supplier’s Scope 1 and your Category 1. That is normal. It is not the same fault as retiring one offset credit twice."
+      ]}
+    ]
+  },
+  {
+    id: "trade", kicker: "L6", title: "Trading and offsets",
+    blocks: [
+      { h: "The mechanism", bullets: [
+        "A cap limits covered sources. Allowances are allocated or auctioned. One allowance typically authorises one tonne under that scheme.",
+        "Measure, report, verify, surrender. Surplus can be sold or, if the rules allow, banked.",
+        "A declining cap is what tightens the environmental outcome. Trade only decides where the cuts happen."
+      ]},
+      { h: "Three benefits", bullets: [
+        "**Effectiveness**, if the cap is tight and enforced.",
+        "**Efficiency**, because the firm with the cheap abatement cuts more.",
+        "**Integration** of finance, technology and mitigation. Linking markets needs compatible rules.",
+        "Worked logic: each firm emits 100 t and holds 90 allowances. A cuts at $10/t, B at $40/t. No trade costs $500. A cutting 20 t costs $200. The resource saving is $300."
+      ]},
+      { h: "What people attack", bullets: [
+        "Weak cap and overallocation. Price volatility. Windfall gains from free allocation. Leakage of production outside the cap. Local air pollution that a CO2 allowance does not clean. Fraud and weak measurement.",
+        "Responses you can name: tighten the cap, auction, banking or a stability reserve, border or coverage measures, local pollution law, registries and enforcement."
+      ]},
+      { h: "Credits", callout: "An allowance lives under a cap. An offset credit is a project outcome against a baseline. Do not use the words as synonyms.", bullets: [
+        "**Additionality:** extra to what would have happened anyway.",
+        "**Baseline inflation:** too many credits because the “without project” case was padded.",
+        "**Permanence:** fire, harvest, or land-use change can return the carbon.",
+        "**Leakage:** protecting one forest can push clearing next door.",
+        "**Double counting:** the same tonne is claimed twice.",
+        "Also mark social harm and the moral hazard of buying cheap credits instead of cutting one’s own gross emissions.",
+        "A credit used in a claim should be **retired**. Reselling it is not a claim."
+      ]},
+      { h: "Project matrix", bullets: [
+        "Nature + avoidance: avoided deforestation, peat protection.",
+        "Nature + removal: afforestation, reforestation, soil carbon, some restoration. Removal accrues as carbon accumulates.",
+        "Technology + avoidance or reduction: renewables displacing fossil generation, methane capture, industrial N2O destruction, fossil-plant CCS.",
+        "Technology + removal: DACCS, BECCS after a full life-cycle test, some mineralisation and enhanced weathering.",
+        "Type does not equal quality. Forests have co-benefits and reversal risk. Machines still need a net life-cycle benefit and secure storage."
+      ]}
+    ]
+  },
+  {
+    id: "netzero", kicker: "L7–L8", title: "Neutrality, net zero, SBTi",
+    blocks: [
+      { h: "Keep three lists apart", bullets: [
+        "**Seven neutrality steps:** subject, quantify, plan, reduce, re-quantify, offset the eligible remainder, declare with evidence.",
+        "**Management hierarchy on your summary sheet:** measure, set objectives, avoid, reduce, switch, assess, offset, sequester.",
+        "**SBTi five-step engagement process (L8, p. 6):** Commit, Develop, Submit, Communicate, Disclose. **Separately, the target-setting calculation sequence (L8, p. 33)** is select base year, calculate emissions, set boundaries, choose target year, calculate targets."
+      ]},
+      { h: "Words", bullets: [
+        "**Gross emissions:** inside the inventory boundary, before credit claims.",
+        "**Reduction:** fewer emissions from an activity.",
+        "**Removal:** CO2 taken out of the atmosphere and stored.",
+        "**Carbon neutrality:** a defined subject and period, under a named standard. It is not automatically company-wide science-based net zero.",
+        "**Residual emissions:** what remains after the pathway’s required cuts, not whatever the company prefers not to cut.",
+        "**Neutralisation:** removals covering those residuals at net zero and after.",
+        "**Beyond value chain mitigation:** extra climate action outside the inventory. It complements. It does not replace cuts."
+      ]},
+      { h: "Older framework versus V2.0", callout: "If the question says Version 2.0 or “the new standard”, use the V2.0 column. If it points at the older diagram, use slide 31. Never add the percentages into one hybrid rule.", bullets: [
+        "Older near term: 5–10 years from submission. Scope 1+2 at least 95%. Scope 3 at least 67% when Scope 3 is at least 40% of Scopes 1+2+3. Long term by 2050, Scope 3 at least 90% in that older table. Ambition printed on the slide: Scope 1/2 at 1.5°C and Scope 3 well below 2°C in the near term.",
+        "V2.0 lecture table: five-year cycles. Scope 1 and Scope 2 mandatory for everyone at 100% coverage. Scope 3 mandatory for Category A and optional for Category B on the general near-term route.",
+        "V2.0 methods named in the lecture: Scope 1 absolute, eligible sector intensity, or asset transition. Scope 2 low-carbon electricity alignment or absolute cuts. Scope 3 absolute cuts, supplier or customer alignment, or category and activity targets.",
+        "100% coverage means the tonnes are inside the target boundary, not that they hit zero this year.",
+        "A category at or above 5% is significant in the lecture’s V2.0 example. Sub-threshold categories remain in the inventory.",
+        "Overarching net zero: all three scopes, near and long term, including Category B. Long-term coverage 100%.",
+        "V2.0 was published in June 2026. SBTi allows V1.3.1 submissions through 31 January 2028, after which new submissions use V2.0. Study L8 p. 32 for the professor’s table."
+      ]},
+      { h: "PAS 2060 versus ISO 14068-1, from the slide", bullets: [
+        "**PAS 2060:** UK-based. Inventory may use the GHG Protocol. Scope 3 optional. Removal before offsetting is optional. Not aligned with SBTi. A first-year claim can be entirely offsets.",
+        "**ISO 14068-1:** international standard. Reporting follows an ISO standard. Scope 3 mandatory. Removal is required before offsetting. Aligned with SBTi. A first-year claim cannot be pure offsetting.",
+        "The seven neutrality steps are on the slide and the prof marked them as uncertain. Learn them after SBTi, Scope 3 and trading."
+      ]}
+    ]
+  },
+  {
+    id: "worked", kicker: "Calculations", title: "Baseline maths to recognise",
+    blocks: [
+      { h: "Sequence", bullets: [
+        "Name the source and the scope before you multiply.",
+        "Copy AD, EF and GWP as given.",
+        "One line per gas. Sum only in tonnes CO2e.",
+        "If a factor is missing, say so. Do not print zero."
+      ]},
+      { h: "Jupiter petrol, assignment factors", bullets: [
+        "135,000 L. CO2 2.384 kg/L → 321.840 t.",
+        "CH4 0.203 g/L × GWP 29.8 → 0.817 t.",
+        "N2O 1.105 g/L × GWP 273 → 40.725 t.",
+        "Fuel total 363.381 t, Scope 1 if the vehicles are controlled."
+      ]},
+      { h: "Leakage", bullets: [
+        "HFC-134a: opening 2,555 + added 300 − closing 2,365 = 490 kg. Times GWP 1,300 / 1,000 = 637 t.",
+        "If the GWP cell is blank, report the kilograms and stop. A blank factor is not zero emissions."
+      ]},
+      { h: "Boundary and baseline", bullets: [
+        "Equity share: 1,000 t × 40% = 400 t. Operational control with authority over policy: 1,000 t.",
+        "Base year 100 t, acquired operation emitted 8 t in that same year, 5% policy: 8% is material, revised baseline 108 t.",
+        "Reduction from 108 t to 90 t = 18 / 108 × 100 = 16.7%.",
+        "Do not rebuild the baseline because a boiler got more efficient."
+      ]},
+      { h: "Small drills", bullets: [
+        "4 kg × GWP 1,200 / 1,000 = 4.8 t.",
+        "2,000 L × 0.2 g/L × GWP 30 / 1,000,000 = 0.012 t.",
+        "500 L × 2.68 kg CO2e/L / 1,000 = 1.34 t. Do not apply GWP again.",
+        "Allowances 100, emissions 112: shortfall 12. Emissions 85: surplus 15.",
+        "No-trade abatement $500 versus trade $200: the efficiency saving is $300."
+      ]}
+    ]
+  }
+];
+
+
+const HINT_MAP = [
+  {id:"h1", pri:1, area:"Module 1", title:"Greenhouse gases versus anthropogenic emissions", src:"L1-2 pp. 5–9", goal:"GHG absorbs/emits infrared radiation; anthropogenic means human-caused. Water vapour is natural feedback, not a Kyoto reporting gas.", task:"Define both terms in complete sentences and give two human sources."},
+  {id:"h2", pri:1, area:"Module 1", title:"Six original Kyoto gases and human sources", src:"L1-2 p. 59; L3-4 p. 9", goal:"CO2—fuel/cement; CH4—landfill/livestock; N2O—fertilisers; HFCs—refrigeration; PFCs—aluminium; SF6—switchgear. Do not confuse N2O with NO2.", task:"List all six with one source each from memory."},
+  {id:"h3", pri:1, area:"Module 1", title:"Three observed climate-change indicators", src:"L1-2 pp. 12–16", goal:"Global surface temperature rising; global mean sea level rising; ice and snow cover declining.", task:"Name three observations, then add one sentence on why models need human forcing."},
+  {id:"h4", pri:1, area:"Module 1", title:"IPCC, UNFCCC, radiative forcing, attribution and projections", src:"L1-2 pp. 18–20, 38, 44–46, 58", goal:"IPCC = Intergovernmental Panel on Climate Change; UNFCCC = United Nations Framework Convention on Climate Change. Positive forcing warms. Project heat extremes/heavy rain/drought where relevant.", task:"Give both expansions; contrast human versus natural forcing and one projected consequence."},
+  {id:"h5", pri:1, area:"Module 1", title:"Mitigation, adaptation, resilience and vulnerability", src:"L1-2 pp. 38–42", goal:"Mitigation addresses drivers. Adaptation adjusts to impacts. Resilience is the ability to withstand and recover. Vulnerability is susceptibility and limited capacity to cope.", task:"Define each term and give one example of mitigation and adaptation."},
+  {id:"h6", pri:1, area:"Module 1", title:"Five Paris Agreement goals", src:"L8 p. 4; L1-2 pp. 49–50", goal:"Temperature limit; mitigation; adaptation; climate finance; technology and capacity building. Actual entry into force: 4 November 2016, not 2020.", task:"Recall all five in order and describe each in one point."},
+  {id:"h7", pri:1, area:"Module 2", title:"Organisational versus operational boundaries", src:"L3-4 pp. 11–25; Discussion pp. 2–6", goal:"Organisational = which facilities/operations are included. Operational = direct Scope 1, purchased-energy Scope 2, other value-chain Scope 3.", task:"Classify three examples and explain landlord versus tenant."},
+  {id:"h8", pri:1, area:"Module 2", title:"Equity share versus operational and financial control", src:"L3-4 pp. 15–24; Discussion pp. 2–6", goal:"Equity share = ownership proportion; control approach = 100% when controlled, 0% if not. Compare 40% of 1,000 t = 400 t versus 1,000 t.", task:"Solve the 40%/1,000-t case under both methods."},
+  {id:"h9", pri:1, area:"Module 2", title:"Base year, recalculation threshold and changes", src:"L3-4 pp. 62–71", goal:"Structural changes, material method changes and errors can trigger recalculation; organic growth and efficiency do not. Outsourcing depends on boundary inclusion. Threshold depends on policy.", task:"Explain whether an acquisition, boiler retrofit and outsourced shuttle change a baseline."},
+  {id:"h10", pri:2, area:"Module 2", title:"Simple GHG inventory and reduction calculations", src:"L3-4 pp. 39–57, 62–71", goal:"Activity data × emission factor; gas mass × GWP; convert kg or g to tCO2e; compute reduction from comparable baseline. Do not double-apply GWP.", task:"Work one fuel/refrigerant and one revised-baseline percentage problem."},
+  {id:"h11", pri:1, area:"Scope 3", title:"All 15 Scope 3 categories and upstream/downstream", src:"L5 pp. 2, 12–22", goal:"Categories 1–8 upstream and 9–15 downstream. Category 3 name still belongs in the 15; detailed electricity/Category 3 work was marked unnecessary.", task:"List all categories from memory; then classify freight, commute, packaging disposal, leases."},
+  {id:"h12", pri:1, area:"Scope 3", title:"Why measure Scope 3? Four business goals", src:"L5 pp. 5–7", goal:"Risk/opportunity assessment; emissions hotspots and targets; supplier/customer engagement; stakeholder disclosure and reporting.", task:"Give four reasons with one concrete business example."},
+  {id:"h13", pri:1, area:"Scope 3", title:"lululemon target categories versus inventory", src:"L5 pp. 12–22 (definitions); lululemon 2024/2025 impact reports (case verification)", goal:"The company’s disclosed Scope 3 target covers Category 1 (excluding non-product spend) and Category 4. Category 11 use of sold products can still be prominent in its inventory.", task:"Answer Category 1, Category 4, and explain why Category 11 does not contradict them."},
+  {id:"h14", pri:1, area:"Trading", title:"Three benefits: effectiveness, efficiency, integration", src:"L6 p. 11", goal:"Effectiveness = proven cuts with credible caps; efficiency = reduced abatement cost; integration = finance/technology flows to emerging markets.", task:"Write three point-form benefits with one example each."},
+  {id:"h15", pri:1, area:"Trading", title:"Carbon trading versus offset credits", src:"L6 pp. 12–27", goal:"Cap-and-trade exchanges allowances under a compliance cap; an offset credit represents verified mitigation against a project baseline outside the buyer’s boundary.", task:"Define allowance, credit, cap, surrender, retirement and compare."},
+  {id:"h16", pri:1, area:"Trading", title:"Controversies of carbon markets and offsets", src:"L6 pp. 27, 37–38; the film referenced on p. 27", goal:"Weak caps/overallocation, free allowances, local pollution and loopholes; additionality, permanence, leakage, double counting, forward-selling and industrial-gas perverse incentives.", task:"Give two cap-and-trade problems and two offset problems, each with a causal mechanism."},
+  {id:"h17", pri:1, area:"Trading", title:"Carbon offset project types", src:"L6 pp. 33–36", goal:"Nature avoidance (REDD+); nature removal (reforestation); technology avoidance (methane capture); engineered removal (DACCS/BECCS).", task:"Place four examples in the nature/technology × avoidance/removal matrix."},
+  {id:"h18", pri:1, area:"SBTi / Net zero", title:"SBTi purpose, process and target credibility", src:"L8 pp. 5–6, 20–21, 33", goal:"Science Based Targets initiative. Engagement: Commit–Develop–Submit–Communicate–Disclose. Target maths: base year, emissions, boundary, target year, target.", task:"Explain what is science-based and distinguish the two five-step lists."},
+  {id:"h19", pri:1, area:"SBTi / Net zero", title:"Older standard versus Corporate Net-Zero V2.0", src:"L8 pp. 31–33", goal:"Older: ≥95% S1+2, ≥67% S3 if S3 ≥40%. V2.0: 100% Scope 1 and 2, 5-year cycles, significant Scope 3 categories ≥5% for Category A on general route.", task:"State three V2.0 updates and don't mix old/new thresholds."},
+  {id:"h20", pri:1, area:"SBTi / Net zero", title:"Science-based net zero versus carbon neutrality", src:"L8 pp. 16–22; L7 pp. 24–28", goal:"Deep value-chain reductions come first; neutralise residual emissions with removals. Buying credits equal to gross emissions alone is not science-based net zero.", task:"State the difference and the role of removals and offsets."},
+  {id:"h21", pri:3, area:"Lower priority", title:"Seven steps to demonstrate carbon neutrality", src:"L7 p. 27 and adjacent pages", goal:"Determine subject; quantify; management plan; reduce; re-quantify; offset residual; declare. Professor called this uncertain.", task:"Memorise only after SBTi, boundaries, Scope 3 and trading."},
+  {id:"h22", pri:3, area:"Lower priority", title:"China CCEI and detailed Scope 3 Category 3/electricity", src:"Professor’s supplied verbal hints; L5 pp. 16–17 (context)", goal:"Do not spend revision time on CCEI or detailed Category 3/electricity exercises. Still recognise what Category 3 and Scope 2 mean.", task:"Name Category 3, then move back to high-priority questions."}
+];
+const HINT_PRIORITY = {1:"CORE / likely",2:"PRACTISE",3:"DEPRIORITISED"};
+
+const NAV = [
+  ["home", "Home"],
+  ["map", "Hint cross-reference"],
+  ["traps", "Traps"],
+  ["scope", "Scope 3"],
+  ["calc", "Calculate"],
+  ["cards", "Cards"],
+  ["short", "Short answers"],
+  ["notes", "Notes"],
+  ["formula", "Formulas"]
+];
+
+const KEY = "jeve5900-exam-studio-v1";
+let P = load();
+if (!P.hint) P.hint = {};
+const S = {
+  view: "map",
+  hintFilter: "core",
+  trapOrder: null,
+  trapLetterPlan: null,
+  trapAt: 0,
+  trapPick: null,
+  trapMissOnly: false,
+  scopeOrder: null,
+  scopeAt: 0,
+  scopePhase: "ask",
+  scopePick: null,
+  scopeMissOnly: false,
+  calcAt: 0,
+  calcOrder: null,
+  calcResult: null,
+  cardOrder: null,
+  cardAt: 0,
+  flipped: false,
+  cardTopic: "high",
+  shortAt: 0,
+  shortOpen: false,
+  noteId: "climate"
+};
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || blank(); }
+  catch (e) { return blank(); }
+}
+function blank() { return { trap: {}, scope: {}, calc: {}, card: {}, short: {}, hint: {} }; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* in-memory progress for restricted local files */ } }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function rich(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function count(map, ids) {
+  let ok = 0, bad = 0;
+  ids.forEach(function (id) {
+    if (map[id] === "right" || map[id] === "ok") ok++;
+    else if (map[id] === "wrong" || map[id] === "review") bad++;
+  });
+  return { ok: ok, bad: bad, left: ids.length - ok - bad };
+}
+function missedIds(map, rows) {
+  return rows.filter(function (r) { return map[r.id] === "wrong" || map[r.id] === "review"; }).map(function (r) { return r.id; });
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem("jeve5900-theme", theme); } catch (e) {}
+  var btn = document.getElementById("theme");
+  if (btn) {
+    btn.textContent = theme === "day" ? "Night" : "Day";
+    btn.setAttribute("aria-label", theme === "day" ? "Switch to night" : "Switch to day");
+  }
+}
+
+function boot() {
+  document.getElementById("nav").innerHTML = NAV.map(function (n) {
+    return '<button data-act="go" data-view="' + n[0] + '">' + n[1] + "</button>";
+  }).join("");
+  document.body.addEventListener("click", onClick);
+  document.getElementById("find").addEventListener("input", function () {
+    if (S.view === "notes" || S.view === "cards" || S.view === "home" || S.view === "map") render();
+  });
+  applyTheme(document.documentElement.getAttribute("data-theme") === "day" ? "day" : "night");
+  document.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === " " && S.view === "cards") { e.preventDefault(); S.flipped = !S.flipped; render(); }
+    if (S.view === "traps" && S.trapPick === null) {
+      var pos = -1;
+      if (e.key >= "1" && e.key <= "4") pos = Number(e.key) - 1;
+      var letter = String(e.key || "").toLowerCase();
+      if (letter >= "a" && letter <= "d") pos = letter.charCodeAt(0) - 97;
+      if (pos >= 0) {
+        var rowsNow = trapList();
+        var itemNow = rowsNow[S.trapAt];
+        var orderNow = itemNow ? trapChoiceOrder(itemNow) : [];
+        if (pos < orderNow.length) chooseTrap(orderNow[pos]);
+      }
+    }
+    if (S.view === "scope" && S.scopePhase === "ask" && e.key >= "1" && e.key <= "3") chooseScope(String(e.key));
+  });
+  render();
+}
+
+function onClick(e) {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === "theme") {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "day" ? "night" : "day");
+  }
+  else if (act === "go") { S.view = el.dataset.view; render(); }
+  else if (act === "trap-pick") chooseTrap(Number(el.dataset.i));
+  else if (act === "trap-next") { S.trapPick = null; S.trapAt++; S.choiceFor = null; S.choiceOrder = null; render(); }
+  else if (act === "trap-miss") { S.trapMissOnly = !S.trapMissOnly; restartTraps(); render(); }
+  else if (act === "trap-restart") { restartTraps(); render(); }
+  else if (act === "scope-pick") chooseScope(el.dataset.scope);
+  else if (act === "scope-cat") gradeScope(el.dataset.cat);
+  else if (act === "scope-back") { S.scopePhase = "ask"; render(); }
+  else if (act === "scope-next") { S.scopePhase = "ask"; S.scopePick = null; S.scopeAt++; render(); }
+  else if (act === "scope-miss") { S.scopeMissOnly = !S.scopeMissOnly; S.scopeOrder = null; S.scopeAt = 0; S.scopePhase = "ask"; render(); }
+  else if (act === "calc-check") checkCalc();
+  else if (act === "calc-next") { S.calcResult = null; S.calcAt++; render(); }
+  else if (act === "flip") { S.flipped = !S.flipped; render(); }
+  else if (act === "card-grade") gradeCard(el.dataset.good === "1");
+  else if (act === "card-filter") { S.cardTopic = el.dataset.topic; S.cardOrder = null; S.cardAt = 0; S.flipped = false; render(); }
+  else if (act === "short-toggle") { S.shortOpen = !S.shortOpen; render(); }
+  else if (act === "short-grade") { P.short[el.dataset.id] = el.dataset.mark; save(); S.shortOpen = false; S.shortAt++; render(); }
+  else if (act === "hint-filter") { S.hintFilter = el.dataset.filter; render(); }
+  else if (act === "hint-check") { P.hint[el.dataset.id] = !P.hint[el.dataset.id]; save(); render(); }
+  else if (act === "note") { S.noteId = el.dataset.id; render(); }
+  else if (act === "reset") {
+    if (confirm("Clear saved scores on this browser?")) { P = blank(); save(); render(); }
+  }
+}
+
+function render() {
+  document.querySelectorAll("#nav button").forEach(function (b) {
+    b.classList.toggle("on", b.dataset.view === S.view);
+  });
+  const app = document.getElementById("app");
+  const fn = {
+    home: viewHome, map: viewHintMap, traps: viewTraps, scope: viewScope, calc: viewCalc,
+    cards: viewCards, short: viewShort, notes: viewNotes, formula: viewFormula
+  }[S.view];
+  app.innerHTML = fn();
+  app.focus && app.focus();
+}
+
+function stat(label, obj) {
+  return '<div class="card stat"><b>' + obj.ok + "/" + (obj.ok + obj.bad + obj.left) + '</b><span>' + label + " · " + obj.bad + " to redo</span></div>";
+}
+
+
+function viewHintMap() {
+  const done = HINT_MAP.filter(function(x){return !!P.hint[x.id];}).length;
+  const core = HINT_MAP.filter(function(x){return x.pri===1;});
+  const coreDone = core.filter(function(x){return !!P.hint[x.id];}).length;
+  const q = ((document.getElementById("find")||{}).value||"").trim().toLowerCase();
+  const filters = [["core","Core"],["all","All hints"],["later","Later / uncertain"]].map(function(x){
+    return '<button class="btn '+(S.hintFilter===x[0]?'':'ghost')+'" data-act="hint-filter" data-filter="'+x[0]+'">'+x[1]+'</button>';
+  }).join('');
+  const items = HINT_MAP.filter(function(x){
+    if (S.hintFilter === 'core' && x.pri!==1) return false;
+    if (S.hintFilter === 'later' && x.pri===1) return false;
+    return !q || (x.area+' '+x.title+' '+x.src+' '+x.goal+' '+x.task).toLowerCase().includes(q);
+  });
+  const rows = items.map(function(x){
+    const checked = !!P.hint[x.id];
+    return '<div class="hintrow '+(checked?'hintdone':'')+'">' +
+      '<label class="hintcheck"><input aria-label="Mark '+esc(x.title)+' revised" type="checkbox" data-act="hint-check" data-id="'+x.id+'" '+(checked?'checked':'')+'><span></span></label>'+
+      '<div class="hintcontent"><div class="hintmeta">'+esc(x.area)+' · '+esc(HINT_PRIORITY[x.pri])+' · '+esc(x.src)+'</div>'+
+      '<h3>'+esc(x.title)+'</h3><p>'+esc(x.goal)+'</p><p class="muted"><b>Exam drill:</b> '+esc(x.task)+'</p></div></div>';
+  }).join('');
+  return '<h1>Exam hints × lecture evidence</h1>'+
+    '<p class="muted">Cross-referenced against the eight supplied lecture/discussion PDFs. Page numbers refer to PDF pages. Definitions stay as sentences; model responses are point-form. Tick an item once you can answer its drill without looking.</p>'+
+    '<div class="grid g3" style="margin:14px 0">'+
+      '<div class="card stat"><b>'+coreDone+'/'+core.length+'</b><span>Core topics revised</span></div>'+
+      '<div class="card stat"><b>'+done+'/'+HINT_MAP.length+'</b><span>Entire hint checklist</span></div>'+
+      '<div class="card stat"><b>1</b><span>Assignment-style easier question: practise the basic boundary/EF formulas</span></div></div>'+
+    '<div class="call"><b>Exam format from your earlier instructions:</b> open-book/offline; short answers can use bullet points, but definitions should be complete sentences. One assignment-based question was indicated, with simpler maths. Professor hints, not a guaranteed paper.</div>'+
+    '<div class="call"><b>Paris Agreement, L8 p. 4:</b> Goal 5 is <b>TECHNOLOGY (Article 10)</b>. “Transparency Framework” is a separate diagram heading and is not the fifth of the five listed Global Goals. The Agreement entered into force on <b>4 November 2016</b>; a lecture timeline incorrectly puts that milestone in 2020.</div>'+
+    '<div class="row" style="margin:14px 0">'+filters+'<button class="btn ghost" data-act="go" data-view="short">Practise short answers</button><button class="btn ghost" data-act="go" data-view="notes">Read course notes</button></div>'+
+    '<section class="card"><h2>'+ (S.hintFilter==='core'?'Must know first':S.hintFilter==='later'?'After the core topics':'All professor hints')+'</h2><div class="hintlist">'+(rows||'<p>No items match this filter.</p>')+'</div></section>'+
+    '<p class="muted" style="margin:14px 0">Source key: L1-2 = Module 1; L3-4 + Discussion = organisational boundaries and base year; L5 = Scope 3; L6 = trading/offsets; L7 = carbon management and neutrality; L8 = net zero/SBTi. The lululemon target detail comes from its public impact report, not from the uploaded L5 category-definition slides.</p>'+ 
+    '<section class="card" style="margin-top:12px"><h2>Sources and verification</h2><p><b>Course PDFs:</b> Shelley Zhou, <i>Module 1: Climate Change Basics</i> (L1–2); <i>Module 2: Carbon Footprint Measurement</i> (L3–4, L5); <i>Module 3: Carbon Management Concepts</i> (L6–8), plus <i>L3–4 Discussion Slides</i>. PDF page numbers are listed beside each hint.</p>'+ 
+    '<p><b>External checks:</b> <a href="https://unfccc.int/process/the-paris-agreement/status-of-ratification" target="_blank" rel="noopener noreferrer">UNFCCC: Paris Agreement entry into force</a>; <a href="https://sciencebasedtargets.org/corporate-net-zero-standard-v2" target="_blank" rel="noopener noreferrer">Science Based Targets initiative: Corporate Net-Zero Standard V2.0</a>; <a href="https://corporate.lululemon.com/~/media/Files/L/Lululemon/our-impact/reporting-and-disclosure/2024-impact-data-and-indices-supplement.pdf" target="_blank" rel="noopener noreferrer">lululemon: 2024 Impact Data &amp; Indices Supplement</a>. These external links are optional: all study content works offline.</p></section>';
+}
+
+function viewHome() {
+  const q = (document.getElementById("find") || {}).value || "";
+  const hits = q.trim() ? searchHits(q.trim().toLowerCase()) : "";
+  return '<h1>Focused final-exam preparation</h1>' +
+    '<p class="muted">SBTi means <b>Science Based Targets</b>, not size-based. Spend real time there. The hints explicitly deprioritise detailed Scope 3 Category 3/electricity work and China CCEI; no blanket exclusion for other lectures is verified here.</p>' +
+    '<div class="grid g4" style="margin:14px 0">' +
+      stat("Traps", count(P.trap, TRAPS.map(function (x) { return x.id; }))) +
+      stat("Scope drill", count(P.scope, CLASSIFY.map(function (x) { return x.id; }))) +
+      stat("Calculations", count(P.calc, CALCS.map(function (x) { return x.id; }))) +
+      stat("Short answers marked solid", count(P.short, SHORTS.map(function (x) { return x.id; }))) +
+    '</div>' +
+    '<div class="grid g2">' +
+      '<section class="card"><h2>What the prof named</h2><ol class="plan">' +
+        '<li><b>Module 1.</b> Six Kyoto gases and sources. Greenhouse gas versus anthropogenic. Three evidences: temperature, sea level, ice. IPCC full name, radiative forcing, historical evidence, and projections such as extreme weather. Mitigation, adaptation, resilience, vulnerability. UNFCCC. Five Paris goals.</li>' +
+        '<li><b>Module 2.</b> Organisational boundary. Operational control and equity share. Base year, baseline updates, and the calculations.</li>' +
+        '<li><b>Scope 3.</b> All 15 names. lululemon’s disclosed Scope 3 **2030 target boundary** is Category 1 (excluding non-product spend) and Category 4; Category 11 can still be significant in its inventory. Why: risks and opportunities, hotspots, upstream and downstream partners, reporting.</li>' +
+        '<li><b>Trading.</b> Effectiveness, efficiency, integration. Offset types: nature, avoidance, technology. Controversies of cap-and-trade and of offsets, including the video.</li>' +
+        '<li><b>SBTi and net zero.</b> Old 95% / 67% table and Version 2.0. Neutrality’s seven steps are the item marked as doubtful, so do them last.</li>' +
+      '</ol><div class="row" style="margin-top:14px"><button class="btn" data-act="go" data-view="map">Hint cross-reference</button><button class="btn ghost" data-act="go" data-view="traps">Start traps</button><button class="btn ghost" data-act="go" data-view="scope">Scope drill</button><button class="btn ghost" data-act="go" data-view="cards">SBTi cards</button></div></section>' +
+      '<section class="card"><h2>Leave these alone</h2>' +
+        '<div class="call bad"><b>Deprioritised by the professor.</b> Detailed Scope 3 Category 3 and electricity exercises; China CCEI. Still know the Category 3 name and basic Scope 2 definition. The hints do not establish a blanket L9–L10 exclusion.</div>' +
+        '<div class="call"><b>SBTi is science-based.</b> Older slide: Scope 1+2 at least 95%, and Scope 3 at least 67% when Scope 3 is at least 40% of the total. Version 2.0: 100% of Scope 1 and of Scope 2, significant Scope 3 categories, five-year cycles.</div>' +
+        '<div class="call"><b>Paris, lecture wording.</b> Goal 5 is <b>Technology</b>, not Transparency. L8 p. 4 uses Transparency Framework as a separate diagram heading, not item 5 of the numbered Global Goals. Five goals: temperature well below 2°C and pursue 1.5°C; mitigation peaks then reaches net zero in the second half of the century; adaptation; climate finance from developed countries; Technology (Art. 10): also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries. COP21, December 2015, 195 countries. Entered into force on 4 November 2016 (the lecture timeline marks 2020 as an implementation milestone).</div>' +
+        '<div class="call"><b>Trading benefits, in slide words.</b> Effectiveness from the SO2 and NOx record. Efficiency because the cost of reduction falls. Integration because finance and technology move into emerging markets.</div>' +
+        '<div class="call good"><b>Baseline maths stays.</b> Activity × factor, mass × GWP, equity share versus operational control, and when a base year moves.</div>' +
+      '</section>' +
+    '</div>' +
+    (hits ? '<section class="card" style="margin-top:12px"><h2>Search</h2>' + hits + '</section>' : '') +
+    '<p class="muted" style="margin-top:14px">Progress is saved locally in this browser when storage is available. <button class="btn ghost" data-act="reset">Reset scores</button></p>';
+}
+
+function searchHits(q) {
+  const bits = [];
+  CARDS.forEach(function (c) {
+    if ((c.front + c.back).toLowerCase().indexOf(q) >= 0) bits.push("<p><b>Card · " + esc(c.topic) + ".</b> " + rich(c.front) + "</p>");
+  });
+  NOTES.forEach(function (n) {
+    n.blocks.forEach(function (b) {
+      const blob = (b.h + " " + (b.bullets || []).join(" ") + " " + (b.callout || "")).toLowerCase();
+      if (blob.indexOf(q) >= 0) bits.push("<p><b>" + esc(n.title) + " · " + esc(b.h) + ".</b> Open Notes.</p>");
+    });
+  });
+  return bits.slice(0, 12).join("") || "<p class='muted'>No hit.</p>";
+}
+
+// Each quiz pass has a randomized question sequence and a balanced randomized
+// answer key. Across a full pass A/B/C/D each occur as closely as mathematically
+// possible, while the order remains unpredictable. The mapping stays stable
+// while the learner is looking at a question or its feedback.
+function restartTraps() {
+  S.trapOrder = null;
+  S.trapLetterPlan = null;
+  S.trapAt = 0;
+  S.trapPick = null;
+  S.choiceFor = null;
+  S.choiceOrder = null;
+}
+
+function trapList() {
+  if (!S.trapOrder) {
+    const rows = S.trapMissOnly ? TRAPS.filter(function (r) { return P.trap[r.id] === "wrong"; }) : TRAPS;
+    S.trapOrder = shuffle(rows.map(function (r) { return r.id; }));
+    const first = Math.floor(Math.random() * 4);
+    const targetLetters = shuffle(S.trapOrder.map(function (_, i) { return (first + i) % 4; }));
+    S.trapLetterPlan = {};
+    S.trapOrder.forEach(function (id, i) { S.trapLetterPlan[id] = targetLetters[i]; });
+    S.choiceFor = null;
+    S.choiceOrder = null;
+  }
+  return S.trapOrder.map(function (id) { return TRAPS.find(function (r) { return r.id === id; }); }).filter(Boolean);
+}
+
+function trapChoiceOrder(item) {
+  if (S.choiceFor !== item.id || !S.choiceOrder || S.choiceOrder.length !== item.choices.length) {
+    const wrong = shuffle(item.choices.map(function (_, i) { return i; }).filter(function (i) { return i !== item.a; }));
+    const planned = S.trapLetterPlan && S.trapLetterPlan[item.id];
+    const target = Number.isInteger(planned) ? planned % item.choices.length : Math.floor(Math.random() * item.choices.length);
+    wrong.splice(target, 0, item.a);
+    S.choiceFor = item.id;
+    S.choiceOrder = wrong;
+  }
+  return S.choiceOrder;
+}
+
+function viewTraps() {
+  // A finished pass starts a fresh randomized pass, preserving saved scores.
+  if (S.trapOrder && S.trapAt >= S.trapOrder.length) restartTraps();
+  const rows = trapList();
+  if (!rows.length) return '<h2>Traps</h2><p>No missed traps yet. Answer a few, or turn the filter off.</p><button class="btn" data-act="trap-miss">Show all</button>';
+  const item = rows[S.trapAt];
+  const order = trapChoiceOrder(item);
+  const letters = ["A", "B", "C", "D"];
+  const st = count(P.trap, TRAPS.map(function (x) { return x.id; }));
+  let choices = order.map(function (orig, pos) {
+    let cls = "";
+    if (S.trapPick !== null) cls = orig === item.a ? "right" : (orig === S.trapPick ? "wrong" : "");
+    return '<button data-act="trap-pick" data-i="' + orig + '" class="' + cls + '"><b>' + letters[pos] + ".</b> " + esc(item.choices[orig]) + "</button>";
+  }).join("");
+  let extra = "";
+  if (S.trapPick !== null) {
+    const good = S.trapPick === item.a;
+    const correctLetter = letters[order.indexOf(item.a)];
+    extra = '<div class="call ' + (good ? "good" : "bad") + '"><b>' + (good ? "Correct." : "Not this one.") + ' Correct answer: ' + correctLetter + '.</b> ' + esc(item.why) + '</div><button class="btn" data-act="trap-next">Next</button>';
+  }
+  return head("Traps", (S.trapAt + 1) + " / " + rows.length + " in this pass · " + st.ok + " solid") +
+    '<div class="row" style="margin-bottom:10px"><button class="btn ghost" data-act="trap-miss">' + (S.trapMissOnly ? "Show all" : "Missed only") + '</button><button class="btn ghost" data-act="trap-restart">New randomized round</button><span class="pill">Keys A–D</span></div>' +
+    '<p class="muted" style="font-size:13px">Questions and choices shuffle each round. Correct answers are balanced across A, B, C and D over the round; scores remain saved.</p>' +
+    '<article class="card"><div class="kicker">' + esc(item.topic) + '</div><div class="q">' + esc(item.q) + '</div><div class="choices">' + choices + "</div>" + extra + "</article>";
+}
+
+function chooseTrap(i) {
+  if (S.trapPick !== null) return;
+  const rows = trapList();
+  const item = rows[S.trapAt];
+  if (!item) return;
+  S.trapPick = i;
+  P.trap[item.id] = i === item.a ? "right" : "wrong";
+  save();
+  render();
+}
+
+function scopeList() {
+  let rows = CLASSIFY.slice();
+  if (S.scopeMissOnly) rows = rows.filter(function (r) { return P.scope[r.id] === "wrong"; });
+  if (!S.scopeOrder || S.scopeOrder.length !== rows.length) S.scopeOrder = shuffle(rows.map(function (r) { return r.id; }));
+  return S.scopeOrder.map(function (id) { return CLASSIFY.filter(function (r) { return r.id === id; })[0]; }).filter(Boolean);
+}
+
+function viewScope() {
+  const rows = scopeList();
+  if (!rows.length) return '<h2>Scope 3</h2><p>Nothing in the missed pile.</p><button class="btn" data-act="scope-miss">Show all</button>';
+  if (S.scopeAt >= rows.length) S.scopeAt = 0;
+  const item = rows[S.scopeAt];
+  const st = count(P.scope, CLASSIFY.map(function (x) { return x.id; }));
+  let body = '<div class="q">' + esc(item.q) + '</div><div class="row"><button class="btn ghost" data-act="scope-pick" data-scope="1">1 · Scope 1</button><button class="btn ghost" data-act="scope-pick" data-scope="2">2 · Scope 2</button><button class="btn ghost" data-act="scope-pick" data-scope="3">3 · Scope 3</button></div>';
+  if (S.scopePhase === "cats") {
+    body += '<p class="muted">Now the category.</p><div class="cats">' + CATS.map(function (c) {
+      return '<button data-act="scope-cat" data-cat="' + c[0] + '"><b>' + c[0] + "</b> " + esc(c[1]) + "</button>";
+    }).join("") + '</div><p><button class="btn ghost" data-act="scope-back">Back</button></p>';
+  }
+  if (S.scopePhase === "result") {
+    const good = S.scopePick && S.scopePick.ok;
+    body += '<div class="call ' + (good ? "good" : "bad") + '"><b>' + (good ? "Correct." : "Redo this one later.") + "</b> " + esc(answerLabel(item)) + " " + esc(item.why) + '</div><button class="btn" data-act="scope-next">Next</button>';
+  }
+  return head("Classify the activity", (S.scopeAt + 1) + " / " + rows.length + " · " + st.ok + " solid") +
+    '<div class="row" style="margin-bottom:10px"><button class="btn ghost" data-act="scope-miss">' + (S.scopeMissOnly ? "Show all" : "Missed only") + '</button><span class="pill">Keys 1–3 for scope</span></div>' +
+    '<article class="card">' + body + "</article>";
+}
+
+function answerLabel(item) {
+  if (item.scope !== "3") return "Scope " + item.scope + ".";
+  const cat = CATS[item.cat - 1];
+  return "Scope 3, Category " + item.cat + " — " + cat[1] + ".";
+}
+function chooseScope(scope) {
+  const rows = scopeList();
+  const item = rows[S.scopeAt];
+  if (!item || S.scopePhase === "result") return;
+  if (scope === "3") { S.scopePhase = "cats"; render(); return; }
+  const ok = item.scope === scope;
+  S.scopePick = { ok: ok };
+  S.scopePhase = "result";
+  P.scope[item.id] = ok ? "right" : "wrong";
+  save();
+  render();
+}
+function gradeScope(cat) {
+  const rows = scopeList();
+  const item = rows[S.scopeAt];
+  const ok = item.scope === "3" && String(item.cat) === String(cat);
+  S.scopePick = { ok: ok };
+  S.scopePhase = "result";
+  P.scope[item.id] = ok ? "right" : "wrong";
+  save();
+  render();
+}
+
+function calcList() {
+  if (!S.calcOrder) S.calcOrder = CALCS.map(function (c) { return c.id; });
+  return S.calcOrder.map(function (id) { return CALCS.filter(function (c) { return c.id === id; })[0]; });
+}
+function viewCalc() {
+  const rows = calcList();
+  if (S.calcAt >= rows.length) S.calcAt = 0;
+  const item = rows[S.calcAt];
+  const st = count(P.calc, CALCS.map(function (c) { return c.id; }));
+  const fields = item.fields.map(function (f) {
+    return '<label class="field"><span>' + esc(f.label) + '</span><input type="text" data-key="' + esc(f.key) + '" autocomplete="off"></label>';
+  }).join("");
+  let result = "";
+  if (S.calcResult) {
+    result = '<div class="call ' + (S.calcResult.ok ? "good" : "bad") + '"><b>' + (S.calcResult.ok ? "All fields match." : "Not yet.") + "</b><div class='formula'>" + S.calcResult.steps.map(esc).join("<br>") + "</div></div>" +
+      '<button class="btn" data-act="calc-next">Next problem</button>';
+  }
+  return head("Calculate", (S.calcAt + 1) + " / " + rows.length + " · " + st.ok + " solid") +
+    '<article class="card"><div class="kicker">' + esc(item.topic) + "</div><h2>" + esc(item.title) + "</h2><p>" + esc(item.prompt) + "</p>" +
+    fields + '<div class="row"><button class="btn" data-act="calc-check">Check</button><button class="btn ghost" data-act="calc-next">Skip</button></div>' + result + "</article>";
+}
+function parseAnswer(raw) {
+  const t = String(raw || "").trim().toLowerCase().replace(/,/g, "").replace(/%$/, "").replace(/tco2e|kg|usd|\$/g, "").trim();
+  if (t === "yes" || t === "y") return { kind: "yes" };
+  if (t === "no" || t === "n") return { kind: "no" };
+  const n = Number(t);
+  if (Number.isFinite(n)) return { kind: "num", n: n };
+  return { kind: "bad" };
+}
+function fieldOk(field, raw) {
+  const got = parseAnswer(raw);
+  if (typeof field.answer === "string") return got.kind === field.answer;
+  if (got.kind !== "num") return false;
+  const tol = field.tol != null ? field.tol : Math.max(0.001, Math.abs(field.answer) * 0.005);
+  return Math.abs(got.n - field.answer) <= tol;
+}
+function checkCalc() {
+  const item = calcList()[S.calcAt];
+  const inputs = document.querySelectorAll("#app input[data-key]");
+  let ok = true;
+  item.fields.forEach(function (f) {
+    let raw = "";
+    inputs.forEach(function (inp) { if (inp.dataset.key === f.key) raw = inp.value; });
+    if (!fieldOk(f, raw)) ok = false;
+  });
+  P.calc[item.id] = ok ? "right" : "wrong";
+  save();
+  S.calcResult = { ok: ok, steps: item.steps };
+  const box = document.createElement("div");
+  const wrap = document.querySelector("#app article");
+  const old = wrap.querySelector(".call");
+  if (old) old.remove();
+  const nxt = wrap.querySelector('[data-act="calc-next"].btn:not(.ghost)');
+  if (nxt) nxt.remove();
+  box.innerHTML = '<div class="call ' + (ok ? "good" : "bad") + '"><b>' + (ok ? "All fields match." : "Check the working, then try the next one or correct this.") + "</b><div class='formula'>" + item.steps.map(esc).join("<br>") + "</div></div>";
+  wrap.appendChild(box.firstChild);
+  const btn = document.createElement("button");
+  btn.className = "btn";
+  btn.dataset.act = "calc-next";
+  btn.textContent = "Next problem";
+  wrap.appendChild(btn);
+}
+
+function cardPool() {
+  const q = ((document.getElementById("find") || {}).value || "").trim().toLowerCase();
+  return CARDS.filter(function (c) {
+    if (S.cardTopic === "high" && c.pri > 2) return false;
+    if (S.cardTopic !== "high" && S.cardTopic !== "all" && c.topic !== S.cardTopic) return false;
+    if (q && (c.front + c.back + c.topic).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function viewCards() {
+  const rows = cardPool();
+  if (!S.cardOrder || S.cardSig !== rows.map(function (r) { return r.id; }).join()) {
+    S.cardOrder = shuffle(rows.map(function (r) { return r.id; }));
+    S.cardSig = rows.map(function (r) { return r.id; }).join();
+    S.cardAt = 0;
+    S.flipped = false;
+  }
+  const topics = ["high", "all", "SBTi", "Scope 3", "Trading", "Climate", "Boundaries", "Calc", "Neutral"];
+  const filters = topics.map(function (t) {
+    const label = t === "high" ? "Priority" : (t === "all" ? "All" : t);
+    return '<button class="btn ' + (S.cardTopic === t ? "" : "ghost") + '" data-act="card-filter" data-topic="' + t + '">' + label + "</button>";
+  }).join("");
+  if (!S.cardOrder.length) return "<h2>Cards</h2>" + '<div class="row">' + filters + "</div><p>No cards in this filter.</p>";
+  if (S.cardAt >= S.cardOrder.length) S.cardAt = 0;
+  const card = CARDS.filter(function (c) { return c.id === S.cardOrder[S.cardAt]; })[0];
+  const known = CARDS.filter(function (c) { return (P.card[c.id] || 0) >= 2; }).length;
+  return head("Cards", (S.cardAt + 1) + " / " + S.cardOrder.length + " · " + known + " marked known twice") +
+    '<div class="row" style="margin-bottom:10px">' + filters + "</div>" +
+    '<div class="flip ' + (S.flipped ? "is-flip" : "") + '" data-act="flip"><div class="flip-inner">' +
+      '<div class="face"><div class="kicker">' + esc(card.topic) + " · tap to flip</div><div class='q'>" + rich(card.front) + "</div></div>" +
+      '<div class="face back"><div class="kicker">Answer</div><div>' + rich(card.back) + "</div></div>" +
+    "</div></div>" +
+    '<div class="row" style="margin-top:12px"><button class="btn bad" data-act="card-grade" data-good="0">Again</button><button class="btn good" data-act="card-grade" data-good="1">Got it</button><span class="pill">Space flips</span></div>';
+}
+function gradeCard(good) {
+  const id = S.cardOrder[S.cardAt];
+  if (!id) return;
+  if (good) P.card[id] = (P.card[id] || 0) + 1;
+  else P.card[id] = 0;
+  save();
+  if (!good) {
+    const moved = S.cardOrder.splice(S.cardAt, 1)[0];
+    S.cardOrder.splice(Math.min(S.cardOrder.length, S.cardAt + 3), 0, moved);
+  } else S.cardAt++;
+  S.flipped = false;
+  render();
+}
+
+function viewShort() {
+  if (S.shortAt >= SHORTS.length) S.shortAt = 0;
+  const item = SHORTS[S.shortAt];
+  const bullets = S.shortOpen ? "<ul>" + item.a.map(function (line) { return "<li>" + rich(line) + "</li>"; }).join("") + "</ul>" : "";
+  return head("Short answers", (S.shortAt + 1) + " / " + SHORTS.length + " · about " + item.points + " points") +
+    '<article class="card note"><div class="q">' + esc(item.q) + "</div>" +
+    '<button class="btn" data-act="short-toggle">' + (S.shortOpen ? "Hide model" : "Show model bullets") + "</button>" +
+    bullets +
+    (S.shortOpen ? '<div class="row" style="margin-top:8px"><button class="btn good" data-act="short-grade" data-id="' + item.id + '" data-mark="ok">I can say this</button><button class="btn bad" data-act="short-grade" data-id="' + item.id + '" data-mark="review">Review again</button></div>' : '<p class="muted">Say it out loud before you open the model. One mark per bullet.</p>') +
+    "</article>";
+}
+
+function viewNotes() {
+  const tabs = NOTES.map(function (n) {
+    return '<button class="btn ' + (S.noteId === n.id ? "" : "ghost") + '" data-act="note" data-id="' + n.id + '">' + esc(n.kicker) + "</button>";
+  }).join("");
+  const note = NOTES.filter(function (n) { return n.id === S.noteId; })[0];
+  const q = ((document.getElementById("find") || {}).value || "").trim().toLowerCase();
+  const blocks = note.blocks.filter(function (b) {
+    if (!q) return true;
+    return (b.h + " " + (b.callout || "") + " " + b.bullets.join(" ")).toLowerCase().indexOf(q) >= 0;
+  }).map(function (b) {
+    return "<h3>" + esc(b.h) + "</h3>" +
+      (b.callout ? '<div class="call">' + esc(b.callout) + "</div>" : "") +
+      "<ul>" + b.bullets.map(function (line) { return "<li>" + rich(line) + "</li>"; }).join("") + "</ul>";
+  }).join("");
+  return '<div class="row" style="margin-bottom:12px">' + tabs + "</div>" +
+    '<article class="card note"><div class="kicker">' + esc(note.kicker) + "</div><h2>" + esc(note.title) + "</h2>" +
+    (blocks || "<p class='muted'>No section matches the search.</p>") + "</article>";
+}
+
+function viewFormula() {
+  const catRows = CATS.map(function (c) {
+    return "<tr><td>" + c[0] + "</td><td>" + esc(c[1]) + "</td><td>" + c[2] + "</td></tr>";
+  }).join("");
+  return '<h1>Formula card</h1><p class="muted">Open-book final: save or print this formula card for permitted offline access. Check the examination rules for devices and allowed materials.</p>' +
+    '<article class="card"><h2>Tonnes of CO2e</h2>' +
+    '<div class="formula">kg CO2e per unit → activity × EF / 1,000</div>' +
+    '<div class="formula">kg of one gas per unit → activity × EF × GWP / 1,000</div>' +
+    '<div class="formula">g of one gas per unit → activity × EF × GWP / 1,000,000</div>' +
+    '<div class="formula">already tCO2e per unit → activity × EF</div>' +
+    '<div class="formula">several gases → convert each line, then add</div>' +
+    '<div class="formula">leakage kg = opening + additions − closing − recovered</div>' +
+    '<div class="formula">refrigerant tCO2e = leaked kg × GWP / 1,000</div>' +
+    '<div class="formula">reduction % = (baseline − current) / baseline × 100</div>' +
+    '<div class="formula">equity share = emissions × ownership fraction</div>' +
+    '<div class="formula">operational control = 100% or 0% at the consolidation step</div>' +
+    '<div class="formula">allowance position = allowances held − verified emissions</div>' +
+    '<p>1 t = 1,000 kg = 1,000,000 g. Do not put GWP on a factor that is already in CO2e. Category 3 and electricity are not on the revision list.</p></article>' +
+    '<article class="card" style="margin-top:12px"><h2>Fifteen categories</h2><table><tr><th>#</th><th>Name</th><th>Side</th></tr>' + catRows + "</table>" +
+    '<p>Buy goods, buy assets, then Category 3 by name only, move what you pay for, your waste, business travel, commute, lease in. Then customer freight, process intermediates, use, end of life, lease out, franchises, investments. lululemon target: Category 1 (main product purchases, not all non-product spend) and Category 4; do not mistake Category 11 use-phase inventory emissions for the target boundary.</p></article>' +
+    '<article class="card" style="margin-top:12px"><h2>Numbers that are easy to swap</h2><table>' +
+    '<tr><th>Item</th><th>Use this</th></tr>' +
+    '<tr><td>Paris, lecture slide</td><td>1 Temperature: well below 2°C, ambition 1.5°C. 2 Mitigation: peak ASAP, net zero in the second half of the century. 3 Adaptation: capacity, resilience, lower vulnerability. 4 Climate finance: developed countries, others encouraged. 5 Technology (Art. 10): also strengthens international cooperation on climate technology development and transfer, and capacity-building in developing countries. COP21 Dec 2015, 195 countries. Entered into force on 4 November 2016.</td></tr>' +
+    '<tr><td>IPCC / UNFCCC</td><td>Intergovernmental Panel on Climate Change. United Nations Framework Convention on Climate Change.</td></tr>' +
+    '<tr><td>Three evidences</td><td>Temperature rise, sea-level rise, ice-cover reduction. Best estimate 1.07°C, 1850–1900 to 2010–2019.</td></tr>' +
+    '<tr><td>Older SBTi</td><td>S1+S2 at least 95%. S3 at least 67% if S3 is at least 40% of the total. Long-term S3 at least 90%.</td></tr>' +
+    '<tr><td>V2.0 lecture table</td><td>100% of S1 and of S2. Significant S3 categories, at least 5% each. Five-year cycles.</td></tr>' +
+    '<tr><td>Trading</td><td>Effectiveness, efficiency, integration. A at $10/t and B at $40/t: the saving is $300.</td></tr>' +
+    "</table></article>";
+}
+
+function head(title, meta) {
+  return '<div class="meta"><h2 style="margin:0">' + title + "</h2><span>" + meta + "</span></div>";
+}
+
+function selfTest() {
+  const errors = [];
+  function near(id, key, expect) {
+    const item = CALCS.filter(function (c) { return c.id === id; })[0];
+    const field = item.fields.filter(function (f) { return f.key === key; })[0];
+    if (!fieldOk(field, String(expect))) errors.push(id + " " + key);
+  }
+  near("c2", "t", 4 * 1200 / 1000);
+  near("c3", "t", 2000 * 0.2 * 30 / 1000000);
+  near("c4", "eq", 200 * 0.35);
+  near("c5", "base", 540);
+  near("c9", "kg", 2555 + 300 - 2365);
+  near("c9", "t", 490 * 1300 / 1000);
+  near("c11", "t", 1000 * 2.384 / 1000 + 1000 * 0.203 * 29.8 / 1000000 + 1000 * 1.105 * 273 / 1000000);
+  near("c12", "s1", 20000 * 2.7 / 1000);
+  near("c13", "pct", (108 - 90) / 108 * 100);
+  near("c17", "kg", 200 * 8);
+  if (TRAPS.some(function (t) { return t.a < 0 || t.a >= t.choices.length; })) errors.push("trap index");
+  if (CLASSIFY.some(function (s) { return s.scope === "3" && (s.cat < 1 || s.cat > 15); })) errors.push("cat");
+  return errors;
+}
+
+if (typeof document !== "undefined" && document.getElementById("app")) boot();
+</script>
+</body>
+</html>
