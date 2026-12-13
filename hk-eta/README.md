@@ -6,10 +6,10 @@ A static web app for live estimated arrival times on Hong Kong public transport.
 
 - **MTR** next train for all heavy-rail lines, including interchange search. Yau Tong is on both Kwun Tong and Tseung Kwan O.
 - **Buses**: KMB / LWB, Citybus, NLB, and MTR Bus. Search a route, pick a stop, then read the ETA.
-- **Green minibuses** from the Transport Department feed.
+- **Green minibuses** from the Transport Department feed, including region-specific route codes, service variations, stops and official stop-by-stop ETAs.
 - **Light Rail** live arrivals by route or stop search.
 - **Tram**: Hong Kong Tramways stop list. There is no public live ETA, so this tab is a guide only.
-- **Ferry**: Hong Kong & Kowloon Ferry live ETA, with the official timetable when no boat is due. Star Ferry is a static guide.
+- **Ferries**: Hong Kong & Kowloon Ferry (HKKF) live vessel ETA and timetable; Sun Ferry and Fortune Ferry / Water Taxi documented live underway-vessel ETA feeds. Star Ferry remains a static guide. Operator browser access/CORS and service availability may vary.
 - **Stops**: search a KMB / LWB stop by name and see every route due there.
 - **Favorites** stored in `localStorage` on this browser.
 
@@ -52,6 +52,8 @@ To wrap the hosted site as an Android app, see [ANDROID-APK.md](./ANDROID-APK.md
 | Green minibus | https://data.etagmb.gov.hk |
 | Light Rail | https://rt.data.gov.hk/v1/transport/mtr/lrt/getSchedule |
 | HKKF | https://www.hkkfeta.com/opendata |
+| Sun Ferry | https://www.sunferry.com.hk/eta/?route={route_code} |
+| Fortune Ferry / Water Taxi | https://www.hongkongwatertaxi.com.hk/eta/?route={route_code} |
 
 The Tuen Ma Line open feed often returns an empty schedule even when the call succeeds. The app says so instead of showing a blank success.
 
@@ -76,3 +78,11 @@ App code is [MIT](./LICENSE). The timetable and ETA data belong to the Hong Kong
 ## Verification
 
 Run `python3 tests/check_static.py` from the app folder to check required assets and the web manifest. For the JavaScript syntax check, run `node --check sw.js` and inspect the inline script in a browser.
+
+### Limitations of minibus and ferry data
+
+- GMB route numbers recur across regions and may also have service variations. Region and route ID are retained in route selections.
+- Sun Ferry and Fortune Ferry feeds describe ferries already underway, not future departures. An empty response is **not** a canceled service or the next departure.
+- HKKF timetable data is scheduled and should not be confused with a live vessel ETA. Sunday uses the Sunday/PH schedule, but the app does not automatically detect all Hong Kong public holidays.
+- The operator APIs may reject cross-origin access or be unavailable, particularly on mobile networks; a direct official-data link is displayed in the app when possible.
+- `tests/check_transport_api_mock.cjs` exercises route deduplication, route variation handling, schema parsing, and operator-ETA rendering with deterministic mock data. These are not live production feed tests.

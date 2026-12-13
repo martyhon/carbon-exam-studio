@@ -609,12 +609,24 @@
     <div id="section-ferry" class="section">
       <div class="mb-4">
         <h2 class="font-semibold text-2xl tracking-tight">Ferry Services</h2>
-        <p class="text-sm text-slate-600">HKKF live ETA + full scheduled timetable (official open data). If no live ETA, timetable is shown as fallback.</p>
+        <p class="text-sm text-slate-600">Live arrivals: HKKF, Sun Ferry and Fortune Ferry (operator open data). HKKF also provides scheduled timetables. Live vessel ETAs are not necessarily the next departure.</p>
       </div>
 
       <div class="bg-white border rounded-3xl p-4 mb-4">
         <div class="mb-2 font-semibold text-sm">HKKF ROUTES <span class="text-xs font-normal text-slate-500">(tap for live ETA + timetable)</span></div>
         <div id="ferry-routes-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Additional operators: official route-code ETA APIs. -->
+      <div id="sun-ferry-panel" class="bg-white border rounded-3xl p-4 mb-4">
+        <div class="font-semibold text-sm mb-1">Sun Ferry (新渡輪) · vessel ETA</div>
+        <div class="text-[11px] text-slate-500 mb-2">Operator API · shows ETA for an underway sailing where available; not a departure timetable.</div>
+        <div id="sun-ferry-routes" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="fortune-ferry-panel" class="bg-white border rounded-3xl p-4 mb-4">
+        <div class="font-semibold text-sm mb-1">Fortune Ferry (富裕小輪) &amp; Water Taxi · vessel ETA</div>
+        <div class="text-[11px] text-slate-500 mb-2">Operator API · actual availability varies by route and service hours.</div>
+        <div id="fortune-ferry-routes" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Star Ferry (iconic, limited public real-time ETA) -->
@@ -986,7 +998,6 @@
 
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
       document.getElementById(`tab-${tab}`).classList.add('active');
-
       currentTab = tab;
 
       if (tab === 'favorites') {
@@ -1004,6 +1015,7 @@
         }
       }
       if (tab === 'ferry') {
+        renderAdditionalFerryRoutes();
         if (document.getElementById('ferry-routes-list').children.length === 0) {
           loadFerryRoutes();
         }
@@ -1984,8 +1996,7 @@
             card.innerHTML = `<div class="font-extrabold text-lg leading-none">${routeNo}</div><div class="text-xs text-slate-500">NLB Lantau</div>`;
             card.onclick = () => loadBusStops(routeNo, route);
             list.appendChild(card);
-          });
-          return;
+          });          return;
         }
         list.innerHTML = `<div class="col-span-full px-3 py-6 text-red-500 text-sm">Failed to load route list.</div>`;
       }
@@ -2984,8 +2995,7 @@
 
     async function renderLrtRoutes() {
       const container = document.getElementById('lrt-routes-list');
-      if (!container) return;
-      container.innerHTML = '<span class="text-xs text-slate-400">Loading routes...</span>';
+      if (!container) return;      container.innerHTML = '<span class="text-xs text-slate-400">Loading routes...</span>';
       const data = await loadLrtData();
       container.innerHTML = '';
       const routeCodes = Object.keys(data.routes).sort((a,b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
@@ -3328,246 +3338,210 @@
 
     // ============== MINIBUS / GMB ==============
     let gmbRoutesCache = [];
+    let selectedGmbRoute = null;
 
+    // Route codes are unique *within a region*, not across all Hong Kong.
     async function loadGmbRoutes() {
       const container = document.getElementById('gmb-routes-container');
-      container.classList.remove('hidden');
       const listEl = document.getElementById('gmb-routes-list');
-      listEl.innerHTML = `<div class="col-span-full text-xs py-3 text-center text-slate-400">Loading GMB routes...</div>`;
-
+      container.classList.remove('hidden');
+      listEl.textContent = 'Loading GMB routes...';
       try {
         const res = await fetch('https://data.etagmb.gov.hk/route');
+        if (!res.ok) throw new Error(`GMB routes HTTP ${res.status}`);
         const json = await res.json();
-        // GMB: data.routes = { HKI: ['1',..], KLN:[..], NT:[..] } strings only
-        let raw = [];
-        const root = json.data || json;
-        if (root && root.routes && typeof root.routes === 'object') {
-          ['HKI','KLN','NT'].forEach(area => {
-            const arr = root.routes[area];
-            if (Array.isArray(arr)) {
-              arr.forEach(code => {
-                // dedup later
-                raw.push({ route_code: code, region: area });
-              });
-            }
+        const regions = json.data?.routes || {};
+        if (typeof regions !== 'object' || Array.isArray(regions)) throw new Error('Invalid GMB route list');
+        const all = [];
+        ['HKI', 'KLN', 'NT'].forEach(region => {
+          (Array.isArray(regions[region]) ? regions[region] : []).forEach(code => {
+            all.push({ route_code: String(code), region });
           });
-        } else if (Array.isArray(json.data)) {
-          raw = json.data.map(x => typeof x==='string' ? {route_code:x} : x);
-        } else if (Array.isArray(root)) {
-          raw = root.map(x => typeof x==='string' ? {route_code:x} : x);
-        }
-        // dedupe by route_code
-        const seen = new Set();
-        raw = raw.filter(r => {
-          const c = r.route_code || r.route || '';
-          if (!c || seen.has(c)) return false;
-          seen.add(c); return true;
         });
-        gmbRoutesCache = raw;
-        renderGmbRoutesList(gmbRoutesCache);
-      } catch (e) {
-        console.error('GMB route load', e);
-        listEl.innerHTML = `<div class="col-span-full text-red-500">Failed to load GMB routes.</div>`;
+        const seen = new Set();
+        gmbRoutesCache = all.filter(r => {
+          const key = `${r.region}:${r.route_code}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        filterGmbRoutes();
+        if (!gmbRoutesCache.length) listEl.textContent = 'No GMB routes were returned.';
+      } catch (error) {
+        console.error('GMB route list:', error);
+        listEl.textContent = 'Failed to load GMB routes. Please retry.';
       }
     }
 
     function renderGmbRoutesList(routes) {
       const listEl = document.getElementById('gmb-routes-list');
-      listEl.innerHTML = '';
+      listEl.replaceChildren();
       routes.forEach(r => {
-        const card = document.createElement('button');
-        card.className = 'px-3 py-2 border bg-white rounded-2xl text-left text-sm hover:border-violet-300';
-        const area = r.region ? `<span class="text-[10px] text-violet-600">${r.region}</span>` : '';
-        card.innerHTML = `
-          <div class="font-bold text-xl">${r.route_code || r.route || r} ${area}</div>
-          <div class="text-xs text-slate-500">${r.orig_en || r.orig_tc || 'Tap to load stops & directions'}</div>
-        `;
-        card.onclick = () => loadGmbStops(r);
-        listEl.appendChild(card);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-2 border bg-white rounded-2xl text-left text-sm hover:border-violet-300';
+        const title = document.createElement('div');
+        title.className = 'font-bold text-lg';
+        title.textContent = r.route_code;
+        const tag = document.createElement('div');
+        tag.className = 'text-[10px] text-violet-600';
+        tag.textContent = r.region;
+        btn.append(title, tag);
+        btn.addEventListener('click', () => loadGmbStops(r));
+        listEl.appendChild(btn);
       });
     }
 
     function filterGmbRoutes() {
-      const q = document.getElementById('gmb-search').value.trim().toUpperCase();
-      if (!gmbRoutesCache.length) return;
-      const filtered = gmbRoutesCache.filter(r => (r.route_code || r.route || '').toUpperCase().includes(q));
-      renderGmbRoutesList(filtered);
+      const query = document.getElementById('gmb-search').value.trim().toUpperCase();
+      renderGmbRoutesList(gmbRoutesCache.filter(r => r.route_code.toUpperCase().includes(query)));
     }
 
-    let selectedGmbRoute = null;
-
-    // Discover proper numeric route_id + directions for a GMB route_code by trying regions
-    async function getGmbRouteDetails(routeCode) {
-      const areas = ['HKI', 'KLN', 'NT'];
-      for (const area of areas) {
-        try {
-          const res = await fetch(`https://data.etagmb.gov.hk/route/${area}/${encodeURIComponent(routeCode)}`);
-          if (!res.ok) continue;
-          const json = await res.json();
-          const items = json.data || [];
-          if (Array.isArray(items) && items.length) {
-            const r = items[0];
-            return {
-              route_id: r.route_id,
-              route_code: r.route_code || routeCode,
-              region: r.region || area,
-              directions: r.directions || []
-            };
-          }
-        } catch (e) { /* try next */ }
+    async function getGmbRouteDetails(routeCode, region) {
+      const regions = region ? [region] : ['HKI', 'KLN', 'NT'];
+      for (const area of regions) {
+        const res = await fetch(`https://data.etagmb.gov.hk/route/${area}/${encodeURIComponent(routeCode)}`);
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (Array.isArray(json.data) && json.data.length) return json.data;
       }
-      return null;
+      return [];
     }
 
     async function loadGmbStops(route) {
       selectedGmbRoute = route;
       document.getElementById('gmb-routes-container').classList.add('hidden');
-
-      const stopsC = document.getElementById('gmb-stops-container');
-      stopsC.classList.remove('hidden');
-
-      const code = route.route_code || route.route || route.route_id || route;
-      document.getElementById('gmb-selected-route').textContent = code;
-
+      document.getElementById('gmb-stops-container').classList.remove('hidden');
+      document.getElementById('gmb-eta-container').classList.add('hidden');
+      const code = String(route.route_code);
+      const region = route.region;
+      document.getElementById('gmb-selected-route').textContent = `${code} (${region})`;
+      const info = document.getElementById('gmb-selected-info');
+      info.textContent = '';
       const list = document.getElementById('gmb-stops-list');
-      list.innerHTML = 'Loading stops...';
+      list.textContent = 'Loading stops and route variations...';
 
       try {
-        // Discover numeric ids and directions
-        const details = await getGmbRouteDetails(code);
-        if (details && details.route_id) {
-          selectedGmbRoute._routeIdNum = details.route_id;
-          selectedGmbRoute._directions = details.directions;
-          document.getElementById('gmb-selected-info').innerHTML = (details.directions[0] ? `${details.directions[0].orig_en || ''} → ${details.directions[0].dest_en || ''}` : 'GMB');
-        } else {
-          document.getElementById('gmb-selected-info').innerHTML = 'GMB';
-        }
-
-        let allStopsRows = [];
-        const routeNumId = selectedGmbRoute._routeIdNum || code;
-        const dirs = selectedGmbRoute._directions || [{route_seq:1}, {route_seq:2}];
-
-        for (const dir of dirs) {
-          const rseq = dir.route_seq || 1;
-          try {
-            const url = `https://data.etagmb.gov.hk/route-stop/${routeNumId}/${rseq}`;
-            const res = await fetch(url);
-            const json = await res.json();
-            const rs = (json.data && json.data.route_stops) || json.data || [];
-            if (Array.isArray(rs) && rs.length) {
-              rs.forEach(st => {
-                st._route_seq = rseq;
-                st._route_id = routeNumId;
-              });
-              allStopsRows = allStopsRows.concat(rs);
-            }
-          } catch(e){}
-        }
-
-        if (!allStopsRows.length) {
-          // fallback old try
-          for (let s = 1; s <= 2; s++) {
-            try {
-              const u = `https://data.etagmb.gov.hk/route-stop/${code}/${s}`;
-              const j = await (await fetch(u)).json();
-              const rs = (j.data && j.data.route_stops) || [];
-              if (rs.length) { allStopsRows = rs; break; }
-            } catch(e){}
+        const variants = await getGmbRouteDetails(code, region);
+        if (!variants.length) throw new Error('No matching route variations');
+        const groups = [];
+        for (const variant of variants) {
+          const routeId = variant.route_id;
+          if (!routeId) continue;
+          const directions = variant.directions || [];
+          for (const dir of directions) {
+            const seq = dir.route_seq;
+            if (!seq) continue;
+            groups.push({ routeId, seq, region, code, dir, variant });
           }
         }
-
-        if (!allStopsRows.length) throw new Error('no stops data');
-
-        list.innerHTML = '';
-        allStopsRows.forEach((st, i) => {
-          const sseq = st.stop_seq || (i + 1);
-          const sid = st.stop_id || st.stop || '';
-          const name = st.name_en || st.stop_name_en || st.name_tc || sid || '';
-          const rseq = st._route_seq || selectedGmbRoute._routeSeq || 1;
-          const rid = st._route_id || selectedGmbRoute._routeIdNum || code;
-          const row = document.createElement('div');
-          row.className = `flex justify-between px-3 py-2 items-center text-xs border bg-white rounded-2xl`;
-          row.innerHTML = `
-            <div>
-              <span class="font-semibold">${sseq}</span> 
-              ${name}
-            </div>
-            <div>
-              <button onclick="showGmbEta('${rid}', ${rseq}, ${sseq}, '${String(name).replace(/'/g,"\\'")}', '${sid}')" class="px-3 py-1 bg-violet-600 text-white rounded-xl text-xs">ETA</button>
-            </div>
-          `;
-          list.appendChild(row);
-        });
-      } catch (e) {
-        console.error('loadGmbStops', e);
-        list.innerHTML = `<div class="text-red-500 px-3">Error loading GMB stops. Route may need exact region/seq (try another or check number).</div>`;
+        if (!groups.length) throw new Error('No directions were returned');
+        const returned = await Promise.all(groups.map(async group => {
+          try {
+            const r = await fetch(`https://data.etagmb.gov.hk/route-stop/${group.routeId}/${group.seq}`);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const json = await r.json();
+            return { ...group, stops: json.data?.route_stops || [] };
+          } catch (err) {
+            console.warn('GMB stops', group, err);
+            return { ...group, stops: [] };
+          }
+        }));
+        list.replaceChildren();
+        let count = 0;
+        for (const group of returned) {
+          if (!group.stops.length) continue;
+          const header = document.createElement('div');
+          header.className = 'col-span-full rounded-xl bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-800';
+          header.textContent = `${group.dir.orig_en || 'Origin'} → ${group.dir.dest_en || 'Destination'} · ${group.variant.description_en || 'Service'} · ${group.code} (${group.region})`;
+          list.appendChild(header);
+          for (const st of group.stops) {
+            count++;
+            const stopSeq = st.stop_seq;
+            const stopId = st.stop_id;
+            const stopName = st.name_en || st.name_tc || `Stop ${stopSeq}`;
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center gap-2 px-3 py-2 text-xs border bg-white rounded-2xl';
+            const label = document.createElement('span');
+            label.textContent = `${stopSeq}. ${stopName}`;
+            const btn = document.createElement('button');
+            btn.className = 'px-3 py-1 bg-violet-600 text-white rounded-xl text-xs shrink-0';
+            btn.textContent = 'ETA';
+            btn.addEventListener('click', () => showGmbEta(group.routeId, group.seq, stopSeq, stopName, stopId, code, region));
+            row.append(label, btn);
+            list.appendChild(row);
+          }
+        }
+        if (!count) throw new Error('No stops were returned for these directions');
+        info.textContent = `${variants.length} route variation${variants.length === 1 ? '' : 's'} · ${count} stop entries`;
+      } catch (error) {
+        console.error('GMB route stops:', error);
+        list.textContent = 'Could not load the stops for this regional route. Please retry.';
       }
     }
 
-    async function showGmbEta(routeIdOrNum, routeSeq, stopSeq, stopName, stopIdNum) {
+    async function showGmbEta(routeId, routeSeq, stopSeq, stopName, stopId, routeCode = '', region = '') {
       document.getElementById('gmb-stops-container').classList.add('hidden');
-      const etaC = document.getElementById('gmb-eta-container');
-      etaC.classList.remove('hidden');
-
-      currentGmb = { routeId: routeIdOrNum, routeSeq, stopSeq, stopName, stopId: stopIdNum || null };
-
-      document.getElementById('gmb-eta-header').innerHTML = `GMB ${routeIdOrNum} — Stop #${stopSeq} <span class="text-xs font-normal text-slate-400">${stopName}</span>`;
+      document.getElementById('gmb-eta-container').classList.remove('hidden');
+      currentGmb = { routeId, routeSeq, stopSeq, stopName, stopId, routeCode, region };
+      document.getElementById('gmb-eta-header').textContent = `GMB ${routeCode || routeId} (${region || 'HK'}) — ${stopName}`;
       await fetchGmbEta();
     }
 
-    async function fetchGmbEta(force = false) {
+    // Route ID + route sequence + stop sequence returns {enabled, eta:[...]}.
+    // Stop ID variant returns an array of route occurrences; handle both structures.
+    function parseGmbEtaResponse(json, routeSeq, stopSeq) {
+      const data = json?.data;
+      if (Array.isArray(data)) {
+        const match = data.find(s => Number(s.route_seq) === Number(routeSeq) && Number(s.stop_seq) === Number(stopSeq));
+        if (!match) return { entries: [], message: 'No matching stop occurrence returned.' };
+        if (match.enabled === false) return { entries: [], message: match.description_en || 'ETA currently unavailable.' };
+        return { entries: Array.isArray(match.eta) ? match.eta : [], message: '' };
+      }
+      if (!data || typeof data !== 'object') throw new Error('Unexpected GMB ETA data format');
+      if (data.enabled === false) return { entries: [], message: data.description_en || 'ETA currently unavailable.' };
+      return { entries: Array.isArray(data.eta) ? data.eta : [], message: '' };
+    }
+
+    async function fetchGmbEta() {
       if (!currentGmb) return;
       const { routeId, routeSeq, stopSeq, stopId } = currentGmb;
       const list = document.getElementById('gmb-eta-list');
-      list.innerHTML = `<div class="text-center py-3"><i class="fa-solid fa-spinner fa-spin"></i></div>`;
-
+      list.textContent = 'Loading GMB ETA...';
       try {
-        // Preferred: numeric ids /eta/route-stop/{route_id}/{stop_id}
-        let url = '';
-        const rid = routeId; // may be num or str
-        if (stopId) {
-          url = `https://data.etagmb.gov.hk/eta/route-stop/${rid}/${stopId}`;
-        } else {
-          // fallback legacy path (may 404)
-          url = `https://data.etagmb.gov.hk/eta/route-stop/${rid}/${routeSeq}/${stopSeq}`;
+        const primary = `https://data.etagmb.gov.hk/eta/route-stop/${routeId}/${routeSeq}/${stopSeq}`;
+        let res = await fetch(primary, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`GMB HTTP ${res.status}`);
+        let parsed = parseGmbEtaResponse(await res.json(), routeSeq, stopSeq);
+        if (!parsed.entries.length && !parsed.message && stopId) {
+          const fallback = await fetch(`https://data.etagmb.gov.hk/eta/route-stop/${routeId}/${stopId}`, { cache: 'no-store' });
+          if (fallback.ok) parsed = parseGmbEtaResponse(await fallback.json(), routeSeq, stopSeq);
         }
-        const res = await fetch(url);
-        const json = await res.json();
-        let etas = json.data || [];
-
-        // If data is list of {route_seq, stop_seq, eta: [...]}, filter
-        if (Array.isArray(etas) && etas.length && etas[0] && etas[0].eta) {
-          etas = etas.filter(it => (!routeSeq || it.route_seq == routeSeq) && (!stopSeq || it.stop_seq == stopSeq) );
-          // flatten to eta items
-          const flat = [];
-          etas.forEach(it => {
-            (it.eta || []).forEach(e => flat.push({ ...e, route_seq: it.route_seq }));
-          });
-          etas = flat;
-        }
-
-        list.innerHTML = '';
-        if (!etas.length) {
-          list.innerHTML = `<div class="text-sm text-slate-400 px-3 py-1">No ETA available now.</div>`;
+        list.replaceChildren();
+        if (!parsed.entries.length) {
+          const note = document.createElement('div');
+          note.className = 'text-sm text-slate-500 px-3 py-1';
+          note.textContent = parsed.message || 'No estimated arrivals at this stop right now.';
+          list.appendChild(note);
           return;
         }
-        etas.forEach(item => {
-          const ts = item.timestamp || item.eta || item;
-          const etaStr = (typeof ts === 'string') ? formatEta(ts) : (item.diff != null ? (item.diff + ' min') : '—');
-          const rem = item.remarks_en || item.remark || '';
-          const div = document.createElement('div');
-          div.className = `flex px-3 py-1.5 rounded-2xl bg-slate-50 justify-between text-sm mb-1`;
-          div.innerHTML = `
-            <div>
-              GMB <span class="text-xs text-slate-500">${rem}</span>
-            </div>
-            <div class="eta-badge ${getEtaClass(etaStr)}">${etaStr}</div>
-          `;
-          list.appendChild(div);
+        parsed.entries.forEach(item => {
+          const mins = Number(item.diff);
+          const eta = Number.isFinite(mins) ? formatEta(mins) : formatEta(item.timestamp);
+          const row = document.createElement('div');
+          row.className = 'flex justify-between items-center gap-2 px-3 py-2 rounded-2xl bg-slate-50 text-sm mb-1';
+          const note = document.createElement('span');
+          note.className = 'text-xs text-slate-600';
+          note.textContent = item.remarks_en || 'Green Minibus';
+          const badge = document.createElement('span');
+          badge.className = `eta-badge ${getEtaClass(eta)}`;
+          badge.textContent = eta;
+          row.append(note, badge);
+          list.appendChild(row);
         });
-      } catch (e) {
-        console.error('fetchGmbEta', e);
-        list.innerHTML = `<div class="text-xs text-red-500 px-2">GMB ETA fetch failed.</div>`;
+      } catch (error) {
+        console.error('GMB ETA:', error);
+        list.textContent = 'GMB ETA request failed. Please retry.';
       }
     }
 
@@ -3588,6 +3562,8 @@
         id: `gmb-${currentGmb.routeId}-${currentGmb.routeSeq}-${currentGmb.stopSeq}-${Date.now()}`,
         type: 'gmb',
         routeId: currentGmb.routeId,
+        routeCode: currentGmb.routeCode,
+        region: currentGmb.region,
         routeSeq: currentGmb.routeSeq,
         stopSeq: currentGmb.stopSeq,
         stopId: currentGmb.stopId || null,
@@ -3684,7 +3660,7 @@
           header = `<div class="font-bold">${fav.operator} ${fav.route}</div><div class="text-xs text-slate-500 truncate">${fav.stopName || fav.stopId}</div>`;
           content = `<div class="mt-1 flex justify-between"><span class="text-xs text-emerald-600" id="fav-live-${fav.id}">Loading...</span> <span class="text-[10px] text-slate-400">${fav.direction || ''}</span></div>`;
         } else if (fav.type === 'gmb') {
-          header = `<div class="font-bold">GMB ${fav.routeId}</div><div class="text-xs text-slate-500">${fav.stopName || 'Stop ' + fav.stopSeq}</div>`;
+          header = `<div class="font-bold">GMB ${escapeHtml(fav.routeCode || fav.routeId)}${fav.region ? ' (' + escapeHtml(fav.region) + ')' : ''}</div><div class="text-xs text-slate-500">${fav.stopName || 'Stop ' + fav.stopSeq}</div>`;
           content = `<div class="mt-1 text-xs"><span id="fav-live-${fav.id}">Loading...</span></div>`;
         } else if (fav.type === 'mtrbus') {
           header = `<div class="font-bold">MTR Bus ${fav.route}</div><div class="text-xs text-slate-500">Feeder bus route</div>`;
@@ -3744,10 +3720,14 @@
             setTimeout(async () => {
               await loadGmbRoutes();
               setTimeout(() => {
-                const routeObj = gmbRoutesCache.find(r => (r.route_id || r.route_code || r.route) == fav.routeId) || { route_code: fav.routeId, route: fav.routeId };
-                loadGmbStops(routeObj).then(() => {
-                  setTimeout(() => showGmbEta(fav.routeId, fav.routeSeq, fav.stopSeq, fav.stopName, fav.stopId || null), 400);
-                });
+                const routeObj = gmbRoutesCache.find(r => r.route_code === fav.routeCode && r.region === fav.region) || null;
+                if (routeObj) {
+                  loadGmbStops(routeObj).then(() => {
+                    showGmbEta(fav.routeId, fav.routeSeq, fav.stopSeq, fav.stopName, fav.stopId || null, fav.routeCode, fav.region);
+                  });
+                } else {
+                  showGmbEta(fav.routeId, fav.routeSeq, fav.stopSeq, fav.stopName, fav.stopId || null, fav.routeCode || '', fav.region || '');
+                }
               }, 400);
             }, 150);
           } else if (fav.type === 'mtrbus') {
@@ -3833,16 +3813,10 @@
             }
             const res = await fetch(u);
             const json = await res.json();
-            let d = json.data || [];
-            if (Array.isArray(d) && d[0] && d[0].eta) {
-              // filter + pick first
-              const match = d.find(it => (!fav.routeSeq || it.route_seq == fav.routeSeq) && (!fav.stopSeq || it.stop_seq == fav.stopSeq)) || d[0];
-              if (match && match.eta && match.eta[0]) firstEta = match.eta[0].timestamp;
-            } else if (d[0]) {
-              firstEta = d[0].eta || d[0].timestamp || d[0];
-            }
+            const parsed = parseGmbEtaResponse(json, fav.routeSeq || 1, fav.stopSeq);
+            if (parsed.entries[0]) firstEta = parsed.entries[0].timestamp || parsed.entries[0].diff;
           } catch(e){}
-          el.innerHTML = firstEta ? formatEta(firstEta) : '—';
+          el.textContent = firstEta !== null ? formatEta(firstEta) : '—';
         } else if (fav.type === 'mtrbus') {
           const res = await fetch('https://rt.data.gov.hk/v1/transport/mtr/bus/getSchedule', {
             method: 'POST',
@@ -3955,13 +3929,137 @@
     let ferryRoutesCache = [];
     let selectedFerryRoute = null;
 
+    // Published route codes from Sun Ferry and Fortune Ferry official ETA API specifications.
+    // These APIs describe ferries already underway, not a timetable of departures.
+    const OTHER_FERRY_ROUTES = {
+      sun: [
+        { name: 'Central ↔ Cheung Chau', codes: ['CECC','CCCE'] },
+        { name: 'Central ↔ Mui Wo', codes: ['CEMW','MWCE'] },
+        { name: 'North Point ↔ Hung Hom', codes: ['NPHH','HHNP'] },
+        { name: 'North Point ↔ Kowloon City', codes: ['NPKC','KCNP'] },
+        { name: 'Peng Chau ↔ Mui Wo', codes: ['IIPECMUW','IIMUWPEC'] },
+        { name: 'Mui Wo ↔ Chi Ma Wan', codes: ['IIMUWCMW','IICMWMUW'] },
+        { name: 'Chi Ma Wan ↔ Cheung Chau', codes: ['IICMWCHC','IICHCCMW'] },
+        { name: 'Cheung Chau ↔ Mui Wo', codes: ['IICHCMUW','IIMUWCHC'] }
+      ],
+      fortune: [
+        { name: 'Central ↔ Hung Hom', codes: ['CLHH','HHCL'] },
+        { name: 'North Point ↔ Kwun Tong', codes: ['NPKT','KTNP'] },
+        { name: 'Kwun Tong ↔ Kai Tak', codes: ['KTKTK','KTKKT'] },
+        { name: 'Tuen Mun ↔ Tung Chung', codes: ['TMTC','TCTM'] },
+        { name: 'Tuen Mun ↔ Sha Lo Wan', codes: ['TMSLW','SLWTM'] },
+        { name: 'Tung Chung ↔ Sha Lo Wan', codes: ['TCSLW','SLWTC'] },
+        { name: 'Tung Chung ↔ Tai O', codes: ['TCTO','TOTC'] },
+        { name: 'Sha Lo Wan ↔ Tai O', codes: ['SLWTO','TOSLW'] },
+        { name: 'Tuen Mun ↔ Tai O', codes: ['TMTO','TOTM'] },
+        { name: 'Water Taxi', codes: ['WATERTAXI'] }
+      ]
+    };
+    const OTHER_FERRY_CONFIG = {
+      sun: { title: 'Sun Ferry (新渡輪)', base: 'https://www.sunferry.com.hk/eta/?route=' },
+      fortune: { title: 'Fortune Ferry (富裕小輪)', base: 'https://www.hongkongwatertaxi.com.hk/eta/?route=' }
+    };
+
+    function renderAdditionalFerryRoutes() {
+      for (const operator of ['sun','fortune']) {
+        const el = document.getElementById(`${operator}-ferry-routes`);
+        if (el.children.length) continue;
+        OTHER_FERRY_ROUTES[operator].forEach(route => {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-1.5 border bg-white rounded-2xl text-xs hover:border-blue-300';
+          btn.textContent = route.name;
+          btn.addEventListener('click', () => showOtherFerryEta(operator, route));
+          el.appendChild(btn);
+        });
+      }
+    }
+
+    function showOtherFerryEta(operator, route) {
+      selectedFerryRoute = { operator, ...route };
+      document.getElementById('ferry-routes-list').parentElement.classList.add('hidden');
+      for (const op of ['sun','fortune']) document.getElementById(`${op}-ferry-panel`).classList.add('hidden');
+      document.getElementById('ferry-eta-container').classList.remove('hidden');
+      document.getElementById('ferry-selected-route').textContent = `${OTHER_FERRY_CONFIG[operator].title} · ${route.name}`;
+      fetchFerryEta();
+    }
+
+    async function fetchOtherFerryEta() {
+      const route = selectedFerryRoute;
+      const cfg = OTHER_FERRY_CONFIG[route.operator];
+      const list = document.getElementById('ferry-eta-list');
+      list.textContent = 'Loading live vessel ETA...';
+      const results = await Promise.all(route.codes.map(async code => {
+        const url = cfg.base + encodeURIComponent(code);
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data.data)) throw new Error('Unexpected ETA response structure');          return { code, url, entries: data.data, generated: data.generated_timestamp, error: '' };
+        } catch (err) {
+          return { code, url, entries: [], error: String(err) };
+        }
+      }));
+      if (selectedFerryRoute !== route) return;
+      list.replaceChildren();
+      const note = document.createElement('p');
+      note.className = 'text-[11px] text-slate-500 mb-3';
+      note.textContent = 'Arrival estimates for ferries already sailing. Empty results do not mean that the route is suspended or that there are no future departures.';
+      list.appendChild(note);
+      for (const response of results) {
+        const section = document.createElement('div');
+        section.className = 'border rounded-2xl bg-white p-3 mb-3';
+        const heading = document.createElement('div');
+        heading.className = 'font-semibold text-sm mb-1';
+        heading.textContent = `Direction code: ${response.code}`;
+        section.appendChild(heading);
+        if (response.error) {
+          const message = document.createElement('p');
+          message.className = 'text-xs text-red-600';
+          message.textContent = 'Live ETA unavailable from this browser (network or cross-origin access).';
+          section.appendChild(message);
+        } else if (!response.entries.length) {
+          const message = document.createElement('p');
+          message.className = 'text-xs text-slate-500';
+          message.textContent = 'No currently underway vessel ETA was returned.';
+          section.appendChild(message);
+        } else {
+          response.entries.forEach(item => {
+            const block = document.createElement('div');
+            block.className = 'border-t py-2 text-xs flex items-center justify-between gap-3';
+            const routeName = document.createElement('div');
+            routeName.textContent = item.route_en || route.name;
+            const additional = document.createElement('div');
+            additional.className = 'text-[10px] text-slate-500';
+            additional.textContent = `Departure ${item.depart_time || '—'} · ${item.vesselcode || 'Vessel unspecified'}`;
+            routeName.appendChild(additional);
+            const val = document.createElement('div');
+            val.className = 'shrink-0 font-semibold text-emerald-700';
+            const raw = String(item.eta || '');
+            const validIso = /\d{4}-\d{2}-\d{2}T/.test(raw) && Number.isFinite(Date.parse(raw));
+            val.textContent = validIso ? formatEta(raw) : (raw ? `ETA ${raw} HKT` : 'ETA unavailable');
+            block.append(routeName, val);
+            section.appendChild(block);
+          });
+        }
+        const link = document.createElement('a');
+        link.className = 'inline-block text-xs text-blue-600 underline mt-1';
+        link.href = response.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'View official operator ETA response';
+        section.appendChild(link);
+        list.appendChild(section);
+      }
+    }
+
     async function loadFerryRoutes() {
       const container = document.getElementById('ferry-routes-list');
       container.innerHTML = '<div class="text-xs text-slate-400">Loading ferry routes...</div>';
       try {
         const res = await fetch(`${HKKF_BASE}/route`);
+        if (!res.ok) throw new Error(`HKKF route HTTP ${res.status}`);
         const json = await res.json();
-        ferryRoutesCache = json.data || [];
+        ferryRoutesCache = Array.isArray(json.data) ? json.data : [];
         container.innerHTML = '';
         if (!ferryRoutesCache.length) {
           container.innerHTML = '<div class="text-xs text-slate-400">No HKKF routes returned.</div>';
@@ -3987,6 +4085,7 @@
     async function loadFerryEtaForRoute(route) {
       selectedFerryRoute = route;
       document.getElementById('ferry-routes-list').parentElement.classList.add('hidden');
+      for (const op of ['sun','fortune']) document.getElementById(`${op}-ferry-panel`).classList.add('hidden');
       const etaC = document.getElementById('ferry-eta-container');
       etaC.classList.remove('hidden');
       document.getElementById('ferry-selected-route').innerHTML = `
@@ -4051,7 +4150,8 @@
 
     function isSundayOrLikelyPublicHoliday() {
       // Best-effort without a full PH calendar: Sunday uses Sun/PH list
-      return new Date().getDay() === 0;
+      const weekday = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Hong_Kong',weekday:'short'}).format(new Date());
+      return weekday === 'Sun'; // Other HK public holidays are NOT determined here.
     }
 
     function pickScheduleForToday(tt) {
@@ -4070,7 +4170,9 @@
 
     function upcomingFromTimetable(list, count = 8) {
       const now = new Date();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
+      // Timetable is given in Hong Kong local time, not the visitor's timezone.
+      const hkt = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now);
+      const nowMin = Number(hkt.find(p => p.type==='hour').value)*60 + Number(hkt.find(p => p.type==='minute').value);
       const withMin = list.map((s, i) => ({ ...s, min: ferryTimeToMinutes(s.time), idx: i }));
 
       const sortKey = (min) => (min <= 4 * 60 ? min + 24 * 60 : min); // overnight 00–04 after evening
@@ -4149,13 +4251,16 @@
             <summary class="cursor-pointer text-slate-500 hover:text-slate-700">${otherLabel} (${otherList.length})</summary>
             <div class="mt-1.5 leading-relaxed text-slate-600">${otherFull || '—'}</div>
           </details>` : ''}
-          <div class="text-[10px] text-slate-400 mt-2">@ optional · {} Sat only · ^ last sailing · * / # special · HKKF open data</div>
+          <div class="text-[10px] text-slate-400 mt-2">@ optional · {} Sat only · ^ last sailing · * / # special · HKKF open data. On HK public holidays, manually select the Sunday/PH list if today is not Sunday.</div>
         </div>
       `;
     }
 
     async function fetchFerryEta() {
       if (!selectedFerryRoute) return;
+      if (selectedFerryRoute.operator === 'sun' || selectedFerryRoute.operator === 'fortune') {
+        return fetchOtherFerryEta();
+      }
       const list = document.getElementById('ferry-eta-list');
       list.innerHTML = '<div class="text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading live ETA + timetable...</div>';
 
@@ -4244,6 +4349,7 @@
     function clearFerrySelection() {
       document.getElementById('ferry-eta-container').classList.add('hidden');
       document.getElementById('ferry-routes-list').parentElement.classList.remove('hidden');
+      for (const op of ['sun','fortune']) document.getElementById(`${op}-ferry-panel`).classList.remove('hidden');
       selectedFerryRoute = null;
     }
 

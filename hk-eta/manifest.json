@@ -1,7 +1,7 @@
 {
   "name": "HK ETA - Hong Kong Transport Real-time",
   "short_name": "HK ETA",
-  "description": "Real-time ETAs for MTR, KMB, CTB, NLB, GMB, LRT using official HKSAR open data. Search routes/stops, save favorites, bilingual.",
+  "description": "Real-time ETAs for MTR, KMB, CTB, NLB, GMB, LRT and ferries using official HKSAR and operator open data. Search routes/stops, save favorites, bilingual.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hk-eta-v5';
+const CACHE_NAME = 'hk-eta-v6';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const STATIC_CDN_HOSTS = new Set([
   'cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'

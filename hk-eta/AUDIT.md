@@ -23,3 +23,7 @@
 - Browser HTTP/local service-worker smoke test: **not available** because the sandbox blocks Chromium access to loopback.
 - Live API endpoints: **not integration-tested**; transport data depends on external API availability and CORS.
 - GitHub upload: **not completed** due to GitHub connector `403 Resource not accessible by integration`.
+
+## Transport API audit (2026-12-13)
+
+See `REVIEW-MINIBUS-FERRY.md` for minibus route and ferry company review. Operator API availability and cross-origin browser compatibility remain unverified in this environment.
